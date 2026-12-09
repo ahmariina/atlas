@@ -170,18 +170,41 @@ function storyPeriodText(period){return period==='all'?'за всё время':
 function countriesWord(n){return n%100>=11&&n%100<=14?'стран':n%10===1?'страну':n%10>=2&&n%10<=4?'страны':'стран'}
 // Two coherent color fields, not independent multicolored spots.
 const defaultStoryPalette={front:'#a06aff',back:'#7945dd',top:['#e52e59','#f08026'],bottom:['#7042dd','#1679e8']};
+// Separate hue families, with individually sculpted, curved gradient fields.
 function storyFieldLayout(kind){const layouts={
- summary:[{x:540,y:-105,rx:1030,ry:640,angle:.17},{x:540,y:2035,rx:1030,ry:635,angle:-.22}],
- geography:[{x:850,y:-125,rx:1150,ry:630,angle:-.32},{x:270,y:2050,rx:1100,ry:670,angle:.29}],
- focus:[{x:245,y:-135,rx:1090,ry:660,angle:.32},{x:820,y:2040,rx:1150,ry:620,angle:-.34}]
+ summary:[
+ {edge:'top',family:'top',depth:[.245,.065,.044,.18],bend:[.23,.16,.12],phase:.15,reverse:false},
+ {edge:'bottom',family:'bottom',depth:[.240,-.065,.048,.62],bend:[-.19,.20,.09],phase:.58,reverse:true}],
+ geography:[
+ {edge:'top',family:'bottom',depth:[.205,.15,.057,.65],bend:[-.30,.24,.14],phase:.38,reverse:true},
+ {edge:'bottom',family:'top',depth:[.225,-.16,.045,.12],bend:[.31,.17,.15],phase:.82,reverse:false}],
+ focus:[
+ {edge:'top',family:'top',depth:[.205,-.17,.063,.95],bend:[-.25,.26,.18],phase:.72,reverse:true},
+ {edge:'bottom',family:'bottom',depth:[.205,.17,.056,.38],bend:[.28,.21,.17],phase:.11,reverse:false}]
  };return layouts[kind]||layouts.summary}
-function newStoryBase(palette=null,kind='summary'){const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');g.fillStyle='#101013';g.fillRect(0,0,1080,1920);
- const p=palette||defaultStoryPalette;
- // A continuous color gradient clipped by a soft elliptical opacity mask.
- storyFieldLayout(kind).forEach((f,i)=>{const layer=document.createElement('canvas');layer.width=c.width;layer.height=c.height;const l=layer.getContext('2d'),colors=i===0?p.top:p.bottom;
- const dx=Math.cos(f.angle)*680,dy=Math.sin(f.angle)*680;const color=l.createLinearGradient(540-dx,f.y-dy,540+dx,f.y+dy);color.addColorStop(0,colors[0]);color.addColorStop(1,colors[1]);l.fillStyle=color;l.fillRect(0,0,1080,1920);
- l.globalCompositeOperation='destination-in';l.save();l.translate(f.x,f.y);l.scale(f.rx,f.ry);const mask=l.createRadialGradient(0,0,0,0,0,1);mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.33,'rgba(0,0,0,.98)');mask.addColorStop(.65,'rgba(0,0,0,.55)');mask.addColorStop(1,'rgba(0,0,0,0)');l.fillStyle=mask;l.fillRect(-2,-2,4,4);l.restore();g.drawImage(layer,0,0)
- });return {c,g}}
+function storySmooth(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+function storyRgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]}
+function storyGradientPixels(width,height,palette,kind){
+ const p=palette||defaultStoryPalette,fields=storyFieldLayout(kind),pixels=new Uint8ClampedArray(width*height*4),base=[16,16,19],tau=Math.PI*2;
+ // Build curving field silhouettes with a broad diagonal sweep and a secondary bend.
+ const prepared=fields.map(f=>{const colors=p[f.family].map(storyRgb),columns=Array.from({length:width},(_,ix)=>{const x=ix/Math.max(1,width-1),[d,tilt,amp,phase]=f.depth;
+ const depth=Math.max(.105,Math.min(.345,d+tilt*(x-.5)*2+amp*Math.sin(tau*(x*.83+phase))+.018*Math.sin(tau*(x*1.65+phase*.6))));
+ return {x,depth,curve:Math.sin(tau*(x*.64+f.phase)),arc:Math.sin(tau*(x*.95+f.phase*.7))}});return {...f,colors,columns}});
+ for(let iy=0;iy<height;iy++){const y=iy/Math.max(1,height-1);for(let ix=0;ix<width;ix++){const off=(iy*width+ix)*4;pixels[off]=base[0];pixels[off+1]=base[1];pixels[off+2]=base[2];pixels[off+3]=255;
+ for(const f of prepared){const {x,depth,curve,arc}=f.columns[ix],d=f.edge==='top'?y:1-y;if(d>=depth)continue;const u=d/depth;
+ // Internal curved bands are continuous, with soft transitions and no opposing-hue mixing.
+ const [slope,bend,ribbon]=f.bend;
+ const warped=(f.reverse?1-x:x)+slope*u+bend*Math.sin(tau*(u*.58+f.phase+x*.21))+ribbon*arc;
+ const t=storySmooth(-.12,1.12,warped);
+ const fold=.5+.5*Math.sin(tau*(u*1.05+curve*.24+f.phase));
+ const light=.76+.24*storySmooth(.08,.95,fold)+.075*Math.sin(Math.PI*(1-u));
+ const alpha=1-storySmooth(.04,1,u);
+ for(let k=0;k<3;k++){const tone=(f.colors[0][k]*(1-t)+f.colors[1][k]*t)*light;pixels[off+k]=base[k]+(Math.max(0,Math.min(255,tone))-base[k])*alpha}
+ // Top and bottom masks occupy disjoint areas; one family never blends into another.
+ break;
+ }}}return pixels
+}
+function newStoryBase(palette=null,kind='summary'){const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');const layer=document.createElement('canvas');layer.width=540;layer.height=960;const l=layer.getContext('2d');const data=l.createImageData(layer.width,layer.height);data.data.set(storyGradientPixels(layer.width,layer.height,palette,kind));l.putImageData(data,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(layer,0,0,c.width,c.height);return {c,g}}
 function storyMascotColor(fill,palette){if(!palette)return fill;const map={'#a06aff':palette.front,'#8c52ff':palette.back,'#ffbf16':palette.top[1],'#e99700':palette.top[0],'#ff638a':palette.bottom[1],'#dd4169':palette.bottom[0]};return map[fill]||fill}
 function storyText(g,t,x,y,size,color='#f4f3f5',weight=500,align='center'){g.font=weight+' '+size+'px Arial, sans-serif';g.textAlign=align;g.textBaseline='alphabetic';g.fillStyle=color;g.fillText(t,x,y)}
 // Russian typographic nonbreaking groups, including the mascot plus number and noun.
