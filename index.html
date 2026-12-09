@@ -168,15 +168,21 @@ let storyCanvas=null,storyPeriod='',storyKind='summary',storyList=[],storyToken=
 function favoriteCandidates(list){const rated=rankedBooks(list,true);return rated.length?rated.filter(b=>b.rating===rated[0].rating):[]}
 function storyPeriodText(period){return period==='all'?'за всё время':'в '+period+' году'}
 function countriesWord(n){return n%100>=11&&n%100<=14?'стран':n%10===1?'страну':n%10>=2&&n%10<=4?'страны':'стран'}
-function newStoryBase(palette=null,kind='summary'){const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');g.fillStyle='#101013';g.fillRect(0,0,1080,1920);
- function cloud(x,y,rx,ry,color){g.save();g.translate(x,y);g.scale(rx,ry);let v=g.createRadialGradient(0,0,0,0,0,1);v.addColorStop(0,color);v.addColorStop(.38,color+'e6');v.addColorStop(.73,color+'45');v.addColorStop(1,color+'00');g.fillStyle=v;g.fillRect(-1,-1,2,2);g.restore()}
- const colors=palette?palette.clouds:['#793bff','#ff315f','#ff9800','#ffbf16','#007dff','#8e45ff','#ff376b','#ffbf16','#a06aff'];for(const [x,y,rx,ry,index] of storyCloudLayout(kind))cloud(x,y,rx,ry,colors[index]);return {c,g}}
-function storyCloudLayout(kind){const layouts={
- summary:[[-50,-45,670,530,0],[480,-110,700,460,1],[1100,-40,650,510,2],[1130,190,360,360,3],[-110,1850,640,520,4],[520,2030,700,470,5],[1130,1960,650,460,6],[1050,1940,340,330,7],[-180,1650,340,320,8]],
- geography:[[-130,90,540,470,2],[440,-145,730,490,0],[1150,30,590,500,4],[1090,-90,390,300,8],[-95,1960,650,490,1],[465,2000,720,510,6],[1150,1840,600,530,5],[-95,1830,335,340,7],[1140,1610,320,300,3]],
- focus:[[-110,-80,640,500,5],[330,-155,670,510,6],[1080,-25,690,460,1],[-160,210,370,350,7],[-120,1910,650,530,0],[480,2040,730,480,4],[1120,1880,620,510,2],[1025,1995,400,310,3],[-160,1690,320,300,8]]
+// Two coherent color fields, not independent multicolored spots.
+const defaultStoryPalette={front:'#a06aff',back:'#7945dd',top:['#e52e59','#f08026'],bottom:['#7042dd','#1679e8']};
+function storyFieldLayout(kind){const layouts={
+ summary:[{x:540,y:-105,rx:1030,ry:640,angle:.17},{x:540,y:2035,rx:1030,ry:635,angle:-.22}],
+ geography:[{x:850,y:-125,rx:1150,ry:630,angle:-.32},{x:270,y:2050,rx:1100,ry:670,angle:.29}],
+ focus:[{x:245,y:-135,rx:1090,ry:660,angle:.32},{x:820,y:2040,rx:1150,ry:620,angle:-.34}]
  };return layouts[kind]||layouts.summary}
-function storyMascotColor(fill,palette){if(!palette)return fill;const map={'#a06aff':palette.front,'#8c52ff':palette.back,'#ffbf16':palette.clouds[3],'#e99700':palette.clouds[4],'#ff638a':palette.clouds[7],'#dd4169':palette.clouds[6]};return map[fill]||fill}
+function newStoryBase(palette=null,kind='summary'){const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');g.fillStyle='#101013';g.fillRect(0,0,1080,1920);
+ const p=palette||defaultStoryPalette;
+ // A continuous color gradient clipped by a soft elliptical opacity mask.
+ storyFieldLayout(kind).forEach((f,i)=>{const layer=document.createElement('canvas');layer.width=c.width;layer.height=c.height;const l=layer.getContext('2d'),colors=i===0?p.top:p.bottom;
+ const dx=Math.cos(f.angle)*680,dy=Math.sin(f.angle)*680;const color=l.createLinearGradient(540-dx,f.y-dy,540+dx,f.y+dy);color.addColorStop(0,colors[0]);color.addColorStop(1,colors[1]);l.fillStyle=color;l.fillRect(0,0,1080,1920);
+ l.globalCompositeOperation='destination-in';l.save();l.translate(f.x,f.y);l.scale(f.rx,f.ry);const mask=l.createRadialGradient(0,0,0,0,0,1);mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.33,'rgba(0,0,0,.98)');mask.addColorStop(.65,'rgba(0,0,0,.55)');mask.addColorStop(1,'rgba(0,0,0,0)');l.fillStyle=mask;l.fillRect(-2,-2,4,4);l.restore();g.drawImage(layer,0,0)
+ });return {c,g}}
+function storyMascotColor(fill,palette){if(!palette)return fill;const map={'#a06aff':palette.front,'#8c52ff':palette.back,'#ffbf16':palette.top[1],'#e99700':palette.top[0],'#ff638a':palette.bottom[1],'#dd4169':palette.bottom[0]};return map[fill]||fill}
 function storyText(g,t,x,y,size,color='#f4f3f5',weight=500,align='center'){g.font=weight+' '+size+'px Arial, sans-serif';g.textAlign=align;g.textBaseline='alphabetic';g.fillStyle=color;g.fillText(t,x,y)}
 // Russian typographic nonbreaking groups, including the mascot plus number and noun.
 const storyShortWords=new Set('а и в во на с со к ко у о об обо от до из за по под над при для без не ни но да же ли бы про через перед между после около вокруг или'.split(' '));
@@ -195,15 +201,22 @@ function storyFlow(g,paragraphs,{top=410,bottom=1510,maxW=910,maxSize=94,minSize
 function rgbHsl(r,g,b){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4;h*=60}return {h,s,l}}
 function hslHex(h,s,l){h=((h%360)+360)%360;const a=s*Math.min(l,1-l);const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
 function paletteFromPixels(pixels){const bins=Array.from({length:24},()=>({w:0,x:0,y:0,s:0,l:0}));for(let i=0;i<pixels.length;i+=4){if(pixels[i+3]<180)continue;const {h,s,l}=rgbHsl(pixels[i],pixels[i+1],pixels[i+2]);if(s<.19||l<.09||l>.91)continue;const w=(.3+s)*Math.sin(Math.PI*l),b=bins[Math.floor(h/15)%24];b.w+=w;b.x+=w*Math.cos(h*Math.PI/180);b.y+=w*Math.sin(h*Math.PI/180);b.s+=s*w;b.l+=l*w}
- const candidates=bins.filter(b=>b.w>0).sort((a,b)=>b.w-a.w).map(b=>({h:(Math.atan2(b.y,b.x)*180/Math.PI+360)%360,s:b.s/b.w,l:b.l/b.w,w:b.w}));if(!candidates.length)return null;const p=candidates[0],distance=(a,b)=>Math.min(Math.abs(a-b),360-Math.abs(a-b)),q=candidates.find(b=>distance(b.h,p.h)>45&&b.w>=p.w*.14)||{h:p.h+24,s:p.s,l:p.l},t=candidates.find(b=>distance(b.h,p.h)>32&&distance(b.h,q.h)>32&&b.w>=p.w*.1)||{h:q.h-18,s:q.s,l:q.l};const cloud=(v,light=.48)=>hslHex(v.h,Math.max(.5,Math.min(.88,v.s+.1)),light);return {front:hslHex(p.h,Math.max(.48,Math.min(.85,p.s+.06)),.61),back:hslHex(p.h,Math.max(.48,Math.min(.85,p.s+.06)),.43),clouds:[cloud(p,.43),cloud(q,.50),cloud(t,.53),cloud(q,.59),cloud(q,.43),cloud(p,.49),cloud(t,.44),cloud(t,.57),cloud(p,.54)]}}
+ const candidates=bins.filter(b=>b.w>0).sort((a,b)=>b.w-a.w).map(b=>({h:(Math.atan2(b.y,b.x)*180/Math.PI+360)%360,s:b.s/b.w,l:b.l/b.w,w:b.w}));if(!candidates.length)return null;
+ const primary=candidates[0],distance=(a,b)=>Math.min(Math.abs(a-b),360-Math.abs(a-b)),secondary=candidates.find(b=>distance(b.h,primary.h)>48&&b.w>=primary.w*.13)||{h:(primary.h+24)%360,s:primary.s,l:primary.l};
+ const warm=h=>h<85||h>=330;let top=primary,bottom=secondary;if(warm(secondary.h)&&!warm(primary.h)){top=secondary;bottom=primary}
+ // Only two hue families; nearby shades supply depth without introducing extra colors.
+ const sat=v=>Math.max(.60,Math.min(.86,v.s+.1)),warmHue=h=>((h+30)%360)-30;
+ const topH=warm(top.h)?Math.max(-8,Math.min(43,warmHue(top.h))):top.h;
+ const coolH=bottom.h>=165&&bottom.h<=218?Math.max(174,Math.min(196,bottom.h)):bottom.h;
+ return {front:hslHex(primary.h,Math.max(.48,Math.min(.85,primary.s+.06)),.61),back:hslHex(primary.h,Math.max(.48,Math.min(.85,primary.s+.06)),.43),top:[hslHex(topH-17,sat(top),.46),hslHex(topH+12,sat(top),.54)],bottom:[hslHex(coolH-7,sat(bottom),.40),hslHex(coolH+8,sat(bottom),.53)]}}
 function coverPalette(img){if(!img)return null;try{const sample=document.createElement('canvas');sample.width=64;sample.height=64;const g=sample.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,64,64);return paletteFromPixels(g.getImageData(0,0,64,64).data)}catch(e){return null}}
-function makeFavoriteStory(list,period,favorite,series){const {img,palette}=series,{c,g}=newStoryBase(palette,'summary');storyText(g,storyPeriodText(period),540,315,38,STORY_GRAY,400);storyFlow(g,[[{text:'я '+normalizeVerb(profile.storyVerb)},{text:list.length+' '+bookWord(list.length)+'.',color:STORY_WHITE,kind:'book',keepTogether:true}]],{top:370,bottom:635,maxSize:90,palette});let missing=false;
- if(favorite){storyBlock(g,'Моя любимая книга из прочитанных',665,57,900,140,STORY_GRAY,400);if(img){let w=Math.min(410,450*img.naturalWidth/img.naturalHeight),h=w*img.naturalHeight/img.naturalWidth;const cx=608,cy=1050,angle=.13;
+function makeFavoriteStory(list,period,favorite,series){const {img,palette}=series,{c,g}=newStoryBase(palette,'summary');storyText(g,storyPeriodText(period),540,290,38,STORY_GRAY,400);storyFlow(g,[[{text:'я '+normalizeVerb(profile.storyVerb)},{text:list.length+' '+bookWord(list.length)+'.',color:STORY_WHITE,kind:'book',keepTogether:true}]],{top:340,bottom:585,maxSize:85,palette});let missing=false;
+ if(favorite){const captionBottom=storyBlock(g,'Моя любимая книга из прочитанных',625,54,900,130,STORY_GRAY,400);if(img){let w=Math.min(400,420*img.naturalWidth/img.naturalHeight),h=w*img.naturalHeight/img.naturalWidth;const angle=.13,cx=608,halfH=(h*Math.cos(angle)+w*Math.sin(angle))/2,cy=Math.max(1048,captionBottom+82+halfH);
  // Draw mascot and arm first, then the cover so that the hand is naturally occluded.
- drawStoryMascot(g,'book',178,1000,275,palette);const ey=cy+Math.min(h*.25,105),ex=cx-w*.5*Math.cos(angle)-(ey-cy)*Math.tan(angle)+35;g.save();g.strokeStyle=palette?.front||'#a06aff';g.lineWidth=28;g.lineCap='round';g.beginPath();g.moveTo(420,1155);g.quadraticCurveTo(455,ey-16,ex,ey);g.stroke();g.restore();
+ drawStoryMascot(g,'book',178,cy-45,260,palette);const ey=cy+Math.min(h*.25,105),ex=cx-w*.5*Math.cos(angle)-(ey-cy)*Math.tan(angle)+35;g.save();g.strokeStyle=palette?.front||'#a06aff';g.lineWidth=28;g.lineCap='round';g.beginPath();g.moveTo(409,cy+100);g.quadraticCurveTo(455,ey-16,ex,ey);g.stroke();g.restore();
  g.save();g.translate(cx,cy);g.rotate(angle);g.shadowColor='#0009';g.shadowBlur=35;g.shadowOffsetY=18;g.drawImage(img,-w/2,-h/2,w,h);g.restore();
- }else{missing=true;drawStoryMascot(g,'book',360,850,360,palette)}
- let y=storyBlock(g,quotedTitle(favorite.title),1320,67,880,176,STORY_WHITE,400);storyText(g,shortAuthor(favorite.author),540,Math.min(1547,y+44),35,STORY_GRAY,400);
+ }else{missing=true;drawStoryMascot(g,'book',360,Math.max(850,captionBottom+82),340,palette)}
+ let y=storyBlock(g,quotedTitle(favorite.title),1370,60,880,125,STORY_WHITE,400);storyText(g,shortAuthor(favorite.author),540,Math.min(1560,y+42),35,STORY_GRAY,400);
  }else{drawStoryMascot(g,'book',300,735,480,palette)}finishNewStory(g,palette);return {canvas:c,missing}}
 function geographyLeaders(list){const counts=new Map();for(const b of list)for(const id of new Set(b.countries||[])){if(byId[id])counts.set(id,(counts.get(id)||0)+1)}const max=Math.max(0,...counts.values());return {n:counts.size,leaders:[...counts].filter(x=>x[1]===max).map(([id])=>({id,name:byId[id].name})).sort((a,b)=>a.name.localeCompare(b.name,'ru'))}}
 function joinRu(items){if(items.length<2)return items.join('');return items.slice(0,-1).join(', ')+' и '+items.at(-1)}
