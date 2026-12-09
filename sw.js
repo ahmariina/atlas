@@ -1,14 +1,24 @@
-/* ATLAS: cache only public, explicitly listed static assets. */
-const CACHE='atlas-static-v1';
+/* ATLAS: cache only known public application files; never user data or auth callbacks. */
+const CACHE='atlas-static-v2';
 const ROOT=new URL(self.registration.scope);
 const url=p=>new URL(p,ROOT).href;
-const OFFLINE=url('offline.html');
+const HOME=url('index.html'),OFFLINE=url('offline.html');
 const STATIC=new Set([OFFLINE,url('icon.svg?v=3'),url('icon-180.png?v=3'),url('icon-192.png?v=3'),url('icon-512.png?v=3'),url('manifest.webmanifest?v=3')]);
-const HOME=new Set([ROOT.pathname,ROOT.pathname+'index.html']);
-self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.add(new Request(OFFLINE,{cache:'reload',credentials:'omit'}));await Promise.allSettled([...STATIC].filter(x=>x!==OFFLINE).map(x=>cache.add(new Request(x,{cache:'reload',credentials:'omit'}))));await self.skipWaiting()})())});
-self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('atlas-static-')&&key!==CACHE)await caches.delete(key);await self.clients.claim()})())});
-self.addEventListener('fetch',event=>{const req=event.request,u=new URL(req.url);if(req.method!=='GET'||u.origin!==ROOT.origin||req.headers.has('authorization'))return;
- // Never cache HTML with authentication callbacks, Supabase API responses, or user media.
- if(req.mode==='navigate'&&HOME.has(u.pathname)){event.respondWith((async()=>{try{return await fetch(req,{cache:'no-store'})}catch(e){const cache=await caches.open(CACHE);return await cache.match(OFFLINE)||new Response('ATLAS: для загрузки библиотеки нужен интернет.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}})());return}
- if(STATIC.has(u.href)){event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const response=await fetch(req,{cache:'no-cache'});if(response.ok&&response.type==='basic')await cache.put(req,response.clone());return response}catch(e){return await cache.match(req)||Response.error()}})())}
+const HOME_PATHS=new Set([ROOT.pathname,ROOT.pathname+'index.html']);
+const SDK='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
+async function network(req,ms=8500){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(req,{signal:controller.signal})}finally{clearTimeout(timer)}}
+function validHtml(res){return res.ok&&res.type==='basic'&&/text\/html/i.test(res.headers.get('content-type')||'')}
+async function store(cache,key,res){try{await cache.put(key,res.clone())}catch(e){}}
+async function precache(cache,key){const res=await network(new Request(key,{cache:'reload',credentials:'omit'}));if(res.ok)await store(cache,key,res)}
+self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.allSettled([HOME,...STATIC].map(p=>precache(cache,p)));await self.skipWaiting()})())});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{await self.clients.claim();for(const key of await caches.keys())if(key.startsWith('atlas-static-')&&key!==CACHE)await caches.delete(key)})())});
+self.addEventListener('fetch',event=>{const req=event.request,u=new URL(req.url);if(req.method!=='GET'||req.headers.has('authorization'))return;
+ if(u.origin===ROOT.origin&&req.mode==='navigate'&&HOME_PATHS.has(u.pathname)){
+  // Always pass actual auth callback URLs through the network, never cache them.
+  const publicNav=!u.search||/^\?retry=\d+$/.test(u.search);
+  event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const res=await network(req);if(validHtml(res)){if(!u.search)await store(cache,HOME,res);return res}if(res.status<500)return res;throw Error('Host unavailable')}catch(e){if(publicNav){const shell=await cache.match(HOME);if(shell)return shell}return await cache.match(OFFLINE)||new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="background:#11121b;color:white;font:16px system-ui;padding:30px"><h1>atlas.</h1><p>Не удалось открыть приложение. Проверь подключение и попробуй снова.</p><a style="color:#c6b7ff" href="./?retry=1">Повторить</a></body>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})}})());return
+ }
+ if(u.origin===ROOT.origin&&STATIC.has(u.href)){event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const res=await network(req);if(res.ok&&res.type==='basic')await store(cache,req,res);return res}catch(e){return await cache.match(req)||Response.error()}})());return}
+ // The exact pinned public SDK only. No Supabase API or storage requests.
+ if(u.href===SDK&&req.destination==='script'){event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const res=await network(req);if(res.ok||res.type==='opaque')await store(cache,req,res);return res}catch(e){return await cache.match(req)||Response.error()}})())}
 });
