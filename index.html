@@ -228,7 +228,7 @@ async function saveBulk(){
   tasks.push({row,book:res.book})
  }
  if(!tasks.length){renderBulk();status.textContent='Нет новых полностью заполненных книг.';return}
- if(!confirm('Добавить '+tasks.length+' книг? Неполные записи и дубликаты останутся в предпросмотре.'))return;
+ if(!confirm('Добавить '+tasks.length+' '+bookWord(tasks.length)+'? Неполные записи и дубликаты останутся в предпросмотре.'))return;
  bulkBusySaving=true;const uid=account.id;let saved=0,errors=0;
  $('bulkClose').disabled=true;$('bulkBack').disabled=true;$('bulkRows').inert=true;bulkUpdateCount();
  status.textContent=pending?'Завершаем предыдущие запросы, затем автоматически добавим книги…':'Добавляем книги в облако…';
