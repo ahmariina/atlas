@@ -757,9 +757,9 @@ function circleReset(){
 }
 function circleClearData(){circleData=null;circlePeriod=null;for(const v of circleAvatars.values())URL.revokeObjectURL(v);circleAvatars.clear();circlePaintMatches();circlePaintStats();if($('circleDialog').open)$('circleDialog').close()}
 function circleMember(id){return circleData?.members?.find(x=>x.id===id)}
-function circlePeers(id){if(!circleData?.joined||circleOwner!==account?.id)return [];return (circleData.matches?.[id]||[]).map(circleMember).filter(Boolean)}
+function circlePeers(id){if(!circleData?.joined||circleOwner!==account?.id)return [];const ids=circleData.matches?.[id];return Array.isArray(ids)?ids.map(circleMember).filter(Boolean):[]}
 function circleListNames(names){if(names.length<2)return names[0]||'';return names.slice(0,-1).join(', ')+' и '+names[names.length-1]}
-function circleMatchLabel(peers){const names=peers.slice(0,2).map(p=>p.name);return (peers.length===1?'Также прочитал(а) ':'Также прочитали ')+circleListNames(names)+(peers.length>2?' и ещё '+(peers.length-2):'')}
+function circleMatchLabel(peers){const names=peers.slice(0,2).map(p=>p.name);return 'Также прочитали: '+circleListNames(names)+(peers.length>2?' и ещё '+(peers.length-2):'')}
 function circleMatchButton(el,id){
  const peers=circlePeers(id);el.hidden=!peers.length;
  if(!peers.length){el.replaceChildren();el.onclick=null;return}
@@ -834,7 +834,7 @@ async function circleLoadAvatars(data,seq,uid){
  if(seq===circleReq&&uid===account?.id){circlePaintStats();circlePaintDialog()}
 }
 async function circleRefresh(){
- if(!ready||!account||!db||circleBusy)return;
+ if(!ready||!account||!db||circleBusy||document.visibilityState==='hidden')return;
  clearTimeout(circleTimer);circleTimer=null;
  const uid=account.id,requestedYear=circleYear(),seq=++circleReq;
  if(circleOwner!==uid){circleClearData();circleJoined=null;circleOwner=uid}
@@ -849,7 +849,7 @@ async function circleRefresh(){
   circleIntent=false;circleData=data;circlePaintSettings();circlePaintMatches();circlePaintStats();circlePaintDialog();void circleLoadAvatars(data,seq,uid)
  }catch(e){if(seq!==circleReq||uid!==account?.id)return;circleError='Не удалось обновить книжный круг. Проверь подключение и повтори.';circleClearData();circlePaintSettings()}
 }
-function circleSchedule(){if(!ready||!account||circleBusy)return;clearTimeout(circleTimer);circleTimer=setTimeout(circleRefresh,300)}
+function circleSchedule(){if(!ready||!account||circleBusy||document.visibilityState==='hidden')return;clearTimeout(circleTimer);circleTimer=setTimeout(circleRefresh,300)}
 async function circleChange(join){
  if(circleBusy||!ready||!account)return;
  const uid=account.id,code=$('circleInvite').value.trim();
@@ -865,8 +865,8 @@ async function circleChange(join){
   circleJoined=join;circleIntent=false;circleOwner=uid;$('circleInvite').value='';
   if(!join)circleClearData();
   toast(join?'Ты в книжном круге':'Участие в общей статистике отключено')
- }catch(e){if(uid===account?.id){circleError=String(e?.message||'Не удалось изменить участие. Попробуй снова.');circleIntent=join;circlePaintSettings()}}
- finally{if(uid===account?.id){circleBusy=false;circlePaintSettings();if(!circleError||!join)circleSchedule()}}
+ }catch(e){if(uid===account?.id){circleError=join?String(e?.message||'Не удалось присоединиться. Попробуй снова.'):'Отключение не подтверждено сервером. Проверь интернет и повтори.';circleIntent=join;circlePaintSettings()}}
+ finally{if(uid===account?.id){circleBusy=false;circlePaintSettings();if(!circleError)circleSchedule()}}
 }
 $('circleOptIn').onchange=()=>{if(circleJoined){if(!$('circleOptIn').checked)void circleChange(false)}else{circleIntent=$('circleOptIn').checked;circleError='';circlePaintSettings();if(circleIntent)$('circleInvite').focus()}};
 $('circleInvite').oninput=circlePaintSettings;
