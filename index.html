@@ -916,7 +916,7 @@ async function circleChange(join){
  }catch(e){if(uid===account?.id){circleError=join?String(e?.message||'Не удалось присоединиться. Попробуй снова.'):'Отключение не подтверждено сервером. Проверь интернет и повтори.';circleIntent=join;circlePaintSettings()}}
  finally{if(uid===account?.id){circleBusy=false;circlePaintSettings();if(!circleError)circleSchedule()}}
 }
-$('circleOptIn').onchange=()=>{if(circleJoined){if(!$('circleOptIn').checked)void circleChange(false)}else{circleIntent=$('circleOptIn').checked;circleError='';circlePaintSettings();if(circleIntent)$('circleInvite').focus()}};
+$('circleOptIn').onchange=()=>{if(circleJoined){if(!$('circleOptIn').checked){if(confirm('Выйти из книжного круга? Твои публикации в ленте будут удалены, а личная библиотека останется без изменений.'))void circleChange(false);else circlePaintSettings()}}else{circleIntent=$('circleOptIn').checked;circleError='';circlePaintSettings();if(circleIntent)$('circleInvite').focus()}};
 $('circleInvite').oninput=circlePaintSettings;
 $('circleInvite').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();void circleChange(true)}};
 $('circleJoin').onclick=()=>circleChange(true);
@@ -941,7 +941,7 @@ function feedClear(){
  if($('feedDialog').open&&!$('feedListStage').hidden)feedPaint()
 }
 function feedCancelSearch(){++feedSearchSeq;feedSearchController?.abort();feedSearchController=null;$('feedFindCover').disabled=false;$('feedFindCover').textContent='Найти книгу и обложку';$('feedSearchResults').replaceChildren();$('feedSearchResults').hidden=true;$('feedSearchStatus').textContent=''}
-function feedReset(){feedClear();feedCancelSearch();feedOwner=null;feedDraft=null;feedCover='';feedBusy=false;$('feedForm').reset();$('feedComposeStatus').textContent='';if($('feedDialog').open)$('feedDialog').close()}
+function feedReset(){feedClear();feedCancelSearch();feedOwner=null;feedDraft=null;feedCover='';feedBusy=false;$('feedForm').inert=false;$('feedClose').disabled=false;$('feedForm').reset();$('feedComposeStatus').textContent='';if($('feedDialog').open)$('feedDialog').close()}
 function feedSafeCover(url){return typeof url==='string'&&/^https:\/\/covers\.openlibrary\.org\/b\/(id\/\d+|olid\/OL\d+M)-[SML]\.jpg(\?default=false)?$/.test(url)?url:''}
 function feedArt(b,sticker,image){
  const base=coverMarkup({...b,cover:''});
@@ -978,7 +978,7 @@ async function feedRefresh(more=false){
  feedOwner=uid;feedLoading=true;feedMessage='';feedPaint();
  try{
  const r=await db.rpc('atlas_feed_list',{p_before:last?.published_at||null,p_before_id:last?.id||null});
- if(seq!==feedSeq||uid!==account?.id||!feedAllowed())return;
+ if(seq!==feedSeq||uid!==account?.id||!feedAllowed()||!$('feedDialog').open)return;
  if(r.error)throw r.error;
  if(!r.data?.joined){feedReset();circleSchedule();return}
  const incoming=Array.isArray(r.data.posts)?r.data.posts:[];
@@ -1040,16 +1040,16 @@ async function feedPublish(e){
  const uid=account.id,id=feedDraft.id;feedCancelSearch();feedBusy=true;$('feedForm').inert=true;$('feedClose').disabled=true;$('feedPublish').textContent='Публикуем…';$('feedComposeStatus').textContent='';feedPreview();
  try{
  const r=await db.rpc('atlas_feed_publish',{p_id:id,p_book_id:b?.id||null,p_title:title,p_author:author,p_status:status,p_sticker:sticker,p_cover_url:feedCover||null});
- if(uid!==account?.id||!ready||feedDraft?.id!==id)return;
+ if(uid!==account?.id||!ready||feedDraft?.id!==id||!feedAllowed())return;
  if(r.error)throw r.error;if(r.data!==id)throw Error('Сервер не подтвердил публикацию.');
  toast('Опубликовано в книжном круге');feedShowList();feedClear();feedOwner=uid;void feedRefresh()
  }catch(err){if(uid===account?.id&&feedDraft?.id===id){$('feedComposeStatus').textContent='Не удалось опубликовать. '+String(err?.message||'Проверь интернет и повтори.');$('feedPublish').textContent='Повторить публикацию'}}
- finally{if(uid===account?.id){feedBusy=false;$('feedForm').inert=false;$('feedClose').disabled=false;feedPreview()}}
+ finally{if(uid===account?.id){feedBusy=false;$('feedForm').inert=false;$('feedClose').disabled=false;if(feedDraft?.id===id)feedPreview()}}
 }
 async function feedDelete(id,btn){
  if(!feedAllowed()||!feedPosts.some(p=>p.id===id&&p.user_id===account.id)||!confirm('Удалить публикацию из ленты? Книга останется в библиотеке.'))return;
  const uid=account.id;btn.disabled=true;
- try{const r=await db.rpc('atlas_feed_delete',{p_id:id});if(uid!==account?.id)return;if(r.error||!r.data)throw Error('Не удалось удалить публикацию');feedClear();feedOwner=uid;void feedRefresh()}
+ try{const r=await db.rpc('atlas_feed_delete',{p_id:id});if(uid!==account?.id||!feedAllowed())return;if(r.error||!r.data)throw Error('Не удалось удалить публикацию');feedClear();feedOwner=uid;void feedRefresh()}
  catch(e){if(uid===account?.id){toast('Не удалось удалить публикацию. Повтори попытку.');btn.disabled=false}}
 }
 $('feedLibraryOpen').onclick=$('feedStatsOpen').onclick=()=>feedOpen();
