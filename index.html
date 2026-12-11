@@ -290,6 +290,55 @@ html[data-theme=light] .club-tabs button.active{color:#fff}
 .feed-reversed .feed-sticker{justify-self:start;transform:rotate(4deg);margin-right:0;margin-left:0}
 .feed-reversed .feed-art.has-no-sticker .cover{justify-self:center;margin-right:0}
 @media(min-width:480px){.feed-reversed .feed-art .cover{margin-right:16%}.feed-reversed .feed-sticker{margin-left:8%}}
+
+.club-switchbar{display:grid;gap:8px;margin:0 0 16px}
+#clubSelect{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:13px;font-size:16px;font-weight:600;background:var(--panel);color:var(--ink)}
+.club-switch-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.club-switch-actions button{padding:10px;font-size:13px;border-radius:11px}
+#clubListStatus:empty{display:none}
+#clubEditForm,#planForm{display:grid;gap:13px}
+#clubEditForm input:not([type=checkbox]),#planForm input{font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
+#clubRenameOpen{display:block;width:100%;margin-bottom:10px;padding:10px;border-radius:10px}
+.club-map-panel{margin-bottom:15px}
+.club-map-preview{width:100%;border-radius:12px;background:#282b3c;overflow:hidden}
+#clubWorld{display:block;width:100%;height:auto;aspect-ratio:1000/480}
+.club-map-avatar{overflow:visible;cursor:pointer}
+.club-map-avatar-inner{height:100%;width:100%;border:1.6px solid #fff;border-radius:50%;box-sizing:border-box;overflow:hidden;background:#d7b4ee}
+.club-map-avatar-inner .circle-avatar{width:100%;height:100%}
+.club-map-detail{padding:8px 0}
+.club-map-founder{display:flex;align-items:center;gap:10px}
+.club-map-founder strong,.club-map-founder small{display:block}
+.club-map-founder small{font-size:12px;color:var(--muted)}
+#clubMapDialog{width:min(96vw,1000px);max-width:1000px}
+.club-map-full{width:100%;height:min(64dvh,580px);background:#282b3c;border-radius:12px;overflow:hidden}
+#clubWorldFull{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab}
+.club-map-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0}
+.club-map-controls .secondary{width:38px;height:38px;border-radius:10px;font-size:21px}
+.feed-reactions{display:flex;gap:7px;justify-content:flex-end;align-items:center;margin:8px 0 4px;min-height:35px}
+.feed-reversed .feed-reactions{justify-content:flex-start}
+.reaction-sticker{display:flex;align-items:center;justify-content:center;gap:2px;min-width:36px;height:38px;padding:2px 4px;border:1px solid transparent;border-radius:10px;color:var(--muted)}
+.reaction-sticker svg{width:32px;height:32px;transform:rotate(-5deg);filter:drop-shadow(0 1px 1px #0002)}
+.reaction-sticker.active{background:#c6b7ff23;border-color:var(--accent);color:var(--ink)}
+.reaction-sticker small{font-size:12px;font-variant-numeric:tabular-nums}
+.feed-plan-action{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:7px 0 0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.feed-plan-action .icon{width:16px;height:16px}
+.feed-plan-action:disabled{opacity:.7}
+.plans-panel{margin:0 0 16px;padding:14px}
+.plans-head{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.plans-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;text-align:left;min-width:0}
+.plans-toggle strong{font-size:17px;display:block}
+.plans-toggle small{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.plans-toggle .icon{width:18px;height:18px;transition:transform .15s}
+.plans-toggle[aria-expanded=true] .icon{transform:rotate(180deg)}
+.plan-row{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:12px;border-top:1px solid var(--line);padding:11px 0}
+.plan-row:first-child{margin-top:12px}
+.plan-row .cover{width:54px;max-width:54px}
+.plan-row .cover-fallback b{font-size:9px}
+.plan-row .cover-fallback small{font-size:6px}
+.plan-row strong,.plan-row small{display:block;overflow-wrap:anywhere}
+.plan-row small{font-size:12px;color:var(--muted);margin:3px 0}
+.plan-row-actions{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:5px}
+html[data-theme=light] .club-map-preview,html[data-theme=light] .club-map-full{background:#d9dce6}
 </style></head><body><div id="atlasBoot" class="atlas-boot" role="status" aria-label="Загрузка ATLAS"><div class="atlas-boot-center"><div id="atlasBootBooks" class="atlas-boot-books" role="progressbar" aria-label="Загрузка приложения" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><svg class="boot-book" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><g transform="rotate(-13 40 40)"><path d="M15 19 Q15 10 25 10 L58 10 Q68 10 68 20 L68 64 Q68 73 58 73 L25 73 Q15 73 15 64 Z" fill="#1e1f25" data-boot-fill="#8c52ff" data-boot-idle-fill="#1e1f25"/><path d="M22 18 Q22 14 29 14 L60 14 Q63 14 63 18 L63 22 L22 22 Z" fill="#34343b" data-boot-fill="#fff4dc" data-boot-idle-fill="#34343b"/><path d="M15 25 Q15 20 24 20 L63 20 Q73 20 73 30 L73 64 Q73 74 63 74 L24 74 Q15 74 15 65 Z" fill="#212229" data-boot-fill="#a06aff" data-boot-idle-fill="#212229"/><path d="M35 35 Q40 35 40 41 L40 49 Q40 55 35 55 Q30 55 30 49 L30 41 Q30 35 35 35 Z" fill="#101017" data-boot-fill="#111014" data-boot-idle-fill="#101017"/><path d="M53 37 Q58 37 58 43 L58 49 Q58 55 53 55 Q48 55 48 49 L48 43 Q48 37 53 37 Z" fill="#101017" data-boot-fill="#111014" data-boot-idle-fill="#101017"/></g></svg><svg class="boot-book" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><g transform="rotate(12 40 40)"><path d="M13 21 Q13 12 23 12 L60 12 Q67 12 67 22 L67 62 Q67 72 57 72 L23 72 Q13 72 13 62 Z" fill="#26272d" data-boot-fill="#e99700" data-boot-idle-fill="#26272d"/><path d="M20 20 Q20 16 26 16 L59 16 Q63 16 63 21 L63 25 L20 25 Z" fill="#34343b" data-boot-fill="#fff4dc" data-boot-idle-fill="#34343b"/><path d="M13 28 Q13 23 22 23 L64 23 Q73 23 73 33 L73 61 Q73 72 62 72 L24 72 Q13 72 13 61 Z" fill="#2b2c33" data-boot-fill="#ffbf16" data-boot-idle-fill="#2b2c33"/><path d="M32 37 Q37 37 37 42 L37 49 Q37 54 32 54 Q27 54 27 49 L27 42 Q27 37 32 37 Z" fill="#101017" data-boot-fill="#111014" data-boot-idle-fill="#101017"/><path d="M52 39 Q57 39 57 44 L57 49 Q57 54 52 54 Q47 54 47 49 L47 44 Q47 39 52 39 Z" fill="#101017" data-boot-fill="#111014" data-boot-idle-fill="#101017"/></g></svg><svg class="boot-book" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><g transform="rotate(8 40 40)"><path d="M12 17 Q12 9 23 9 H60 Q68 9 68 18 V65 Q68 73 58 73 H23 Q12 73 12 64Z" fill="#1d1e25" data-boot-fill="#dd4169" data-boot-idle-fill="#1d1e25"/><path d="M19 18 Q19 13 25 13 H61 Q65 13 65 18 V23 H19Z" fill="#34343b" data-boot-fill="#fff4dc" data-boot-idle-fill="#34343b"/><path d="M13 25 Q13 20 24 20 H62 Q73 20 73 31 V64 Q73 74 63 74 H24 Q13 74 13 64Z" fill="#22232a" data-boot-fill="#ff638a" data-boot-idle-fill="#22232a"/><path d="M19 40 A10 10 0 1 0 39 40 A10 10 0 1 0 19 40 M45 40 A10 10 0 1 0 65 40 A10 10 0 1 0 45 40 M39 40 Q42 37 45 40 M15 36 L19 37 M65 37 L70 36" fill="none" stroke="#0f1017" data-boot-stroke="#101013" data-boot-idle-stroke="#0f1017" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 34 Q33 34 33 38 V43 Q33 47 29 47 Q25 47 25 43 V38 Q25 34 29 34Z M55 34 Q59 34 59 38 V43 Q59 47 55 47 Q51 47 51 43 V38 Q51 34 55 34Z" fill="#0f1017" data-boot-fill="#101013" data-boot-idle-fill="#0f1017"/></g></svg><svg class="boot-book" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><g transform="rotate(-13 40 40)"><path d="M15 19 Q15 10 25 10 L58 10 Q68 10 68 20 L68 64 Q68 73 58 73 L25 73 Q15 73 15 64 Z" fill="#191a21" data-boot-fill="#1354bf" data-boot-idle-fill="#191a21"/><path d="M22 18 Q22 14 29 14 L60 14 Q63 14 63 18 L63 22 L22 22 Z" fill="#34343b" data-boot-fill="#fff4dc" data-boot-idle-fill="#34343b"/><path d="M15 25 Q15 20 24 20 L63 20 Q73 20 73 30 L73 64 Q73 74 63 74 L24 74 Q15 74 15 65 Z" fill="#1e1e25" data-boot-fill="#1675f4" data-boot-idle-fill="#1e1e25"/><path d="M35 35 Q40 35 40 41 L40 49 Q40 55 35 55 Q30 55 30 49 L30 41 Q30 35 35 35 Z" fill="#101017" data-boot-fill="#111014" data-boot-idle-fill="#101017"/><path d="M53 37 Q58 37 58 43 L58 49 Q58 55 53 55 Q48 55 48 49 L48 43 Q48 37 53 37 Z" fill="#101017" data-boot-fill="#111014" data-boot-idle-fill="#101017"/></g></svg><svg class="boot-book" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><g transform="rotate(12 40 40)"><path d="M13 21 Q13 12 23 12 L60 12 Q67 12 67 22 L67 62 Q67 72 57 72 L23 72 Q13 72 13 62 Z" fill="#1e1f26" data-boot-fill="#d85a00" data-boot-idle-fill="#1e1f26"/><path d="M20 20 Q20 16 26 16 L59 16 Q63 16 63 21 L63 25 L20 25 Z" fill="#34343b" data-boot-fill="#fff4dc" data-boot-idle-fill="#34343b"/><path d="M13 28 Q13 23 22 23 L64 23 Q73 23 73 33 L73 61 Q73 72 62 72 L24 72 Q13 72 13 61 Z" fill="#24252c" data-boot-fill="#ff8200" data-boot-idle-fill="#24252c"/><path d="M32 37 Q37 37 37 42 L37 49 Q37 54 32 54 Q27 54 27 49 L27 42 Q27 37 32 37 Z" fill="#101017" data-boot-fill="#111014" data-boot-idle-fill="#101017"/><path d="M52 39 Q57 39 57 44 L57 49 Q57 54 52 54 Q47 54 47 49 L47 44 Q47 39 52 39 Z" fill="#101017" data-boot-fill="#111014" data-boot-idle-fill="#101017"/></g></svg><svg class="boot-book" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><g transform="rotate(8 40 40)"><path d="M12 17 Q12 9 23 9 H60 Q68 9 68 18 V65 Q68 73 58 73 H23 Q12 73 12 64Z" fill="#181920" data-boot-fill="#6531db" data-boot-idle-fill="#181920"/><path d="M19 18 Q19 13 25 13 H61 Q65 13 65 18 V23 H19Z" fill="#34343b" data-boot-fill="#fff4dc" data-boot-idle-fill="#34343b"/><path d="M13 25 Q13 20 24 20 H62 Q73 20 73 31 V64 Q73 74 63 74 H24 Q13 74 13 64Z" fill="#1e1f26" data-boot-fill="#8954ff" data-boot-idle-fill="#1e1f26"/><path d="M19 40 A10 10 0 1 0 39 40 A10 10 0 1 0 19 40 M45 40 A10 10 0 1 0 65 40 A10 10 0 1 0 45 40 M39 40 Q42 37 45 40 M15 36 L19 37 M65 37 L70 36" fill="none" stroke="#0f1017" data-boot-stroke="#101013" data-boot-idle-stroke="#0f1017" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 34 Q33 34 33 38 V43 Q33 47 29 47 Q25 47 25 43 V38 Q25 34 29 34Z M55 34 Q59 34 59 38 V43 Q59 47 55 47 Q51 47 51 43 V38 Q51 34 55 34Z" fill="#0f1017" data-boot-fill="#101013" data-boot-idle-fill="#0f1017"/></g></svg></div><p class="atlas-boot-sr" id="atlasBootLabel" aria-live="polite">Открываем ATLAS</p><div id="atlasBootSlow" class="atlas-boot-slow" hidden><p>Загрузка занимает больше времени, чем обычно.</p><button type="button" id="atlasBootRetry">Попробовать снова</button></div></div></div><section id="authScreen" class="auth-screen"><header class="auth-top"><div class="auth-brand" aria-label="atlas.">atlas<span>.</span></div></header><div class="auth-content"><h1 id="authHeading">Открываем ATLAS</h1><p class="auth-description" id="authDescription"></p><form id="authForm" hidden><label>Электронная почта<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label><label id="authPasswordLabel">Пароль<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Не менее 8 символов"></label><button class="auth-submit" id="authSubmit" type="submit">Войти</button></form><div class="auth-actions" hidden><button class="auth-toggle" id="authToggle">Нет аккаунта? <b>Создать</b></button><button class="auth-toggle" id="authForgot">Забыли пароль?</button></div><p id="authMessage" role="status" class="auth-message"></p><noscript><style>#atlasBoot{display:none!important}</style>Для запуска ATLAS требуется JavaScript.</noscript><a class="auth-privacy" href="./privacy.html" target="_blank" rel="noopener noreferrer">Конфиденциальность и данные</a><button type="button" class="auth-submit" id="authRetry" hidden>Повторить подключение</button><button type="button" class="auth-toggle" id="authManual" hidden>Войти в другой аккаунт</button></div><div class="auth-stage" aria-hidden="true"><div class="auth-art" id="authArt"></div></div></section><main class="shell" hidden><header class="top"><button class="brand" id="home" aria-label="Atlas, библиотека">atlas<span>.</span></button><button class="avatar" id="settingsOpen" aria-label="Профиль и настройки"><span id="avatarText">М</span></button></header><div id="cloudStatus" class="cloud-status" role="status" hidden></div><div id="pwaOfflineNotice" class="pwa-offline" role="status" hidden>Нет подключения. Уже открытые данные можно просматривать, но для сохранения и синхронизации нужен интернет.</div>
 
 <section id="library" hidden><div class="hero"><h1>На книжной полке</h1><select class="year" id="libYear" aria-label="Год библиотеки"></select></div><button type="button" class="primary library-add-book" id="libraryAddBook">+ Добавить книгу</button><section id="libraryReading" class="library-reading" hidden aria-label="Сейчас читаю"><div class="library-reading-head"><h2>Сейчас читаю</h2><span>Из книжного клуба</span></div><div id="libraryReadingCards"></div><p class="note" role="status" id="libraryReadingStatus"></p><button type="button" class="textbtn" id="libraryReadingRetry" hidden>Обновить</button></section><section class="settings-card plans-panel" id="plansPanel"><div class="plans-head"><button type="button" class="plans-toggle" id="plansToggle" aria-expanded="false"><span><strong>Хочу почитать</strong><small id="plansCount">Книжные планы</small></span><svg class="icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" class="textbtn" id="plansAdd">+ Добавить</button></div><div id="plansBody" hidden><div id="plansList"></div><p class="note" role="status" id="plansStatus"></p></div></section><div class="librarybar"><span id="libCount" class="muted"></span><button type="button" class="textbtn" id="bulkLibOpen">Добавить списком</button></div><label class="searchbox"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" placeholder="Название, автор или место" aria-label="Поиск книг"></label><div class="bookgrid" id="books"></div></section>
@@ -360,7 +409,7 @@ function bookError(msg){$('bookSaveError').textContent=msg||'';$('bookSaveError'
 let draftBookId=null,bookSaving=false;
 function openBook(b,country){if(bookSaving)return;if(view!=='detail')returnView=view;coverRequest++;editing=b?.id||null;draftBookId=editing||('b-'+Date.now()+'-'+Math.random().toString(36).slice(2,7));picked=b?[...b.countries]:country?[country]:[];draftCover=b?.cover||'';$('modalTitle').textContent=b?'Карточка книги':'Новая книга';for(const id of ['title','author','rating','cities','notes'])$(id).value=b?.[id]??'';$('period').value=historicalField(b);let y=returnView==='lib'?libYear:returnView==='stats'?statsYear:year;let yy=b?.year??(y==='all'?new Date().getFullYear():Number(y));let f=b?.finishedOn?formatReadDate(b.finishedOn):b?(b.month?String(b.month).padStart(2,'0')+'.'+yy:String(yy)):yy===new Date().getFullYear()?formatReadDate(localToday()):String(yy);$('finishedOn').value=f;startManuallyEdited=!!b;$('startedOn').value=formatReadDate(b?.startedOn||(!b&&prefs.autoStart?previousFinish(parseReadDate(f,true)?.date||''):''));$('deleteBook').hidden=!b;resetCatalog(b);resetSettingHint(true);$('coverFile').value='';$('countrySearch').value='';closeCountryPicker();bookError('');drawChips();refreshDetail();switchView('detail')}
 $('title').oninput=$('author').oninput=refreshDetail;$('addTop').onclick=$('libraryAddBook').onclick=()=>openBook();$('close').onclick=()=>{coverRequest++;cancelCatalog();switchView(returnView)};
-$('bookForm').onsubmit=async e=>{e.preventDefault();if(bookSaving)return;bookError('');closeCountryPicker();if(!picked.length){bookError('Выбери хотя бы одну страну действия.');$('countrySearch').focus();return}const old=books.find(x=>x.id===editing),f=parseReadDate($('finishedOn').value,true),startValue=$('startedOn').value.trim(),s=parseReadDate(startValue);if(!f){bookError('Укажи корректную дату завершения (например, 06.04.2026) или год.');$('finishedOn').focus();return}if(startValue&&!s){bookError('Укажи корректную дату начала (например, 08.03.2026).');$('startedOn').focus();return}if(s&&((f.date&&s.date>f.date)||(!f.date&&s.year>f.year)||(!f.date&&f.month&&s.year===f.year&&s.month>f.month))){bookError('Дата начала не может быть позже даты завершения.');return}const period=$('period').value.trim(),parsed=parseEraText(period),keepOld=old&&period===historicalField(old)&&!parsed;const b={...old,id:draftBookId,title:$('title').value.trim(),author:$('author').value.trim(),year:f.year,rating:$('rating').value===''?null:Number($('rating').value),month:f.month,finishedOn:f.date,startedOn:s?.date||'',eraStart:parsed?.start??(keepOld?old.eraStart:null),eraEnd:parsed?.end??(keepOld?old.eraEnd:null),countries:[...picked],cities:$('cities').value.trim(),period,notes:$('notes').value.trim(),cover:draftCover};if(!b.title){bookError('Укажи название книги.');return}if(!ready||!account){bookError('Не удалось подключиться к облаку. Войди в аккаунт и попробуй снова.');return}bookSaving=true;pending++;const btn=$('saveBookButton'),shell=document.querySelector('.shell'),nav=document.querySelector('.nav');btn.disabled=true;btn.textContent='Сохраняем…';shell.inert=true;nav.inert=true;const uid=account.id;try{cloudStatus('Сохраняем в облаке…');await queue;if(failed.length)throw Error('Есть несохранённые изменения. Повтори синхронизацию вверху экрана.');if(!ready||account?.id!==uid)throw Error('Аккаунт изменился.');await saveBookInCloud(b,uid);const ix=books.findIndex(x=>x.id===b.id);if(ix>=0)books[ix]=b;else books.push(b);scheduledBooks.set(b.id,JSON.stringify(b));let v=returnView==='stats'?'stats':returnView==='club'&&editing?'club':'lib';if(b.id.startsWith('club-')&&v==='lib')libYear='all';if(v==='stats'&&statsYear!=='all')statsYear=String(b.year);if(v==='lib'&&libYear!=='all')libYear=String(b.year);coverRequest++;render();switchView(v);cloudStatus('');toast('Книга сохранена в облаке')}catch(err){console.warn('Atlas book save:',err?.message||err);bookError('Книга не сохранена. '+String(err?.message||'Проверь подключение к интернету и попробуй ещё раз.'));cloudStatus(failed.length?'Есть несохранённые изменения. Повтори синхронизацию.':'',!!failed.length)}finally{pending--;bookSaving=false;btn.disabled=false;btn.textContent='Сохранить книгу';shell.inert=false;nav.inert=false}};
+$('bookForm').onsubmit=async e=>{e.preventDefault();if(bookSaving)return;bookError('');closeCountryPicker();if(!picked.length){bookError('Выбери хотя бы одну страну действия.');$('countrySearch').focus();return}const old=books.find(x=>x.id===editing),f=parseReadDate($('finishedOn').value,true),startValue=$('startedOn').value.trim(),s=parseReadDate(startValue);if(!f){bookError('Укажи корректную дату завершения (например, 06.04.2026) или год.');$('finishedOn').focus();return}if(startValue&&!s){bookError('Укажи корректную дату начала (например, 08.03.2026).');$('startedOn').focus();return}if(s&&((f.date&&s.date>f.date)||(!f.date&&s.year>f.year)||(!f.date&&f.month&&s.year===f.year&&s.month>f.month))){bookError('Дата начала не может быть позже даты завершения.');return}const period=$('period').value.trim(),parsed=parseEraText(period),keepOld=old&&period===historicalField(old)&&!parsed;const b={...old,id:draftBookId,title:$('title').value.trim(),author:$('author').value.trim(),year:f.year,rating:$('rating').value===''?null:Number($('rating').value),month:f.month,finishedOn:f.date,startedOn:s?.date||'',eraStart:parsed?.start??(keepOld?old.eraStart:null),eraEnd:parsed?.end??(keepOld?old.eraEnd:null),countries:[...picked],cities:$('cities').value.trim(),period,notes:$('notes').value.trim(),cover:draftCover};if(!b.title){bookError('Укажи название книги.');return}if(!ready||!account){bookError('Не удалось подключиться к облаку. Войди в аккаунт и попробуй снова.');return}bookSaving=true;pending++;const btn=$('saveBookButton'),shell=document.querySelector('.shell'),nav=document.querySelector('.nav');btn.disabled=true;btn.textContent='Сохраняем…';shell.inert=true;nav.inert=true;const uid=account.id;try{cloudStatus('Сохраняем в облаке…');await queue;if(failed.length)throw Error('Есть несохранённые изменения. Повтори синхронизацию вверху экрана.');if(!ready||account?.id!==uid)throw Error('Аккаунт изменился.');await saveBookInCloud(b,uid);const ix=books.findIndex(x=>x.id===b.id);if(ix>=0)books[ix]=b;else books.push(b);scheduledBooks.set(b.id,JSON.stringify(b));let v=returnView==='stats'?'stats':returnView==='club'&&editing?'club':'lib';if((b.id.startsWith('club-')||b.id.startsWith('plan-'))&&v==='lib')libYear='all';if(b.id.startsWith('plan-')){planRows=planRows.filter(p=>'plan-'+p.id!==b.id);plansPaint();void plansRefresh()}if(v==='stats'&&statsYear!=='all')statsYear=String(b.year);if(v==='lib'&&libYear!=='all')libYear=String(b.year);coverRequest++;render();switchView(v);cloudStatus('');toast('Книга сохранена в облаке')}catch(err){console.warn('Atlas book save:',err?.message||err);bookError('Книга не сохранена. '+String(err?.message||'Проверь подключение к интернету и попробуй ещё раз.'));cloudStatus(failed.length?'Есть несохранённые изменения. Повтори синхронизацию.':'',!!failed.length)}finally{pending--;bookSaving=false;btn.disabled=false;btn.textContent='Сохранить книгу';shell.inert=false;nav.inert=false}};
 $('deleteBook').onclick=async()=>{if(confirm('Удалить эту книгу?')){books=books.filter(b=>b.id!==editing);const saving=persist();render();switchView(returnView);if(await saving)toast('Книга удалена из облака')}};$('clearDemo').onclick=async()=>{if(confirm('Удалить только предварительно добавленные записи?')){books=books.filter(b=>!b.demo);const saving=persist();render();if(await saving)toast('Стартовые записи удалены')}};
 function fileImage(file,max=600){return new Promise((resolve,reject)=>{if(!file||!file.type.startsWith('image/'))return reject(Error('Выбери изображение'));if(file.size>35*1024*1024)return reject(Error('Изображение больше 35 МБ'));let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{let scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.84))}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Не удалось прочитать изображение'))};img.src=url})}
 $('coverFile').onchange=async e=>{try{let req=++coverRequest;let img=await fileImage(e.target.files[0],850);if(req!==coverRequest)return;draftCover=img;refreshDetail();toast('Обложка добавлена. Сохрани книгу.')}catch(err){toast(err.message||'Ошибка загрузки')}finally{e.target.value=''}};$('removeCover').onclick=()=>{coverRequest++;draftCover='';refreshDetail()};
@@ -942,12 +991,12 @@ function circlePaintStats(){
  el.hidden=false;
  const heading='<div class="circle-stats-heading"><h2>Общая статистика</h2><small>'+esc(clubYear==='all'?'Все годы':clubYear)+'</small></div>';
  if(!circleData||circlePeriod!==circleYear()){el.innerHTML=heading+'<p class="note">'+(circleError?'Не удалось обновить общую статистику.':'Обновляем общую статистику…')+'</p><button type="button" class="textbtn" id="circleStatsRetry">Обновить</button>';$('circleStatsRetry').onclick=()=>circleRefresh();return}
- const m=circleData.members||[],me=m.find(x=>x.id===circleData.me),peers=circleData.compatibility||[],popular=circleData.popular||[],pioneers=circleData.pioneers||[];
- if(m.length<2){el.innerHTML=heading+'<div class="settings-card"><p>Ты пока единственный участник книжного клуба.</p><p class="note">Когда друзья присоединятся, здесь появятся рейтинги и совпадения.</p></div>';return}
+ const m=circleData.members||[],me=m.find(x=>x.id===circleData.me),peers=circleData.compatibility||[],popular=circleData.popular||[],pioneers=(circleData.pioneers||[]).filter(id=>sovereign.has(id));
+ if(m.length<2){el.innerHTML=heading+'<div class="settings-card"><p>Ты пока единственный участник книжного клуба.</p><p class="note">Когда друзья присоединятся, здесь появятся рейтинги и совпадения.</p></div>'}
  const twins=peers.filter(p=>p.shared===peers[0]?.shared).map(p=>circleMember(p.id)).filter(Boolean);
  const twinSection='<section class="settings-card circle-feature"><h2>Литературный двойник</h2>'+(twins.length?'<strong>'+esc(circleListNames(twins.map(t=>t.name)))+'</strong><p class="note">'+esc(circleSharedWord(peers[0].shared))+' за всё время · больше всего совпадений</p>'+twins.map(t=>circlePeerMarkup(t,'Посмотреть общие книги','twin')).join(''):'<p class="note">Пока нет общих произведений с другими участниками.</p>')+'</section>';
  const popularSection='<section class="settings-card circle-feature"><h2>Самая популярная книга</h2>'+(popular.length?popular.map(p=>'<div class="circle-popular-row"><strong>'+esc(p.title)+'</strong><p class="note">'+esc(p.author)+' · '+esc(circleReadersWord(p.readers))+'</p></div>').join(''):'<p class="note">Пока нет книг, которые прочитали хотя бы два участника за выбранный период.</p>')+'</section>';
- const pioneerSection='<section class="settings-card circle-feature"><h2>Книжный первооткрыватель</h2>'+(pioneers.length?'<strong>'+pioneers.length+' / 195</strong><p class="note">Страны, которые ты открыла или открыл раньше других участников по дате добавления книги или страны действия в публикации клуба.</p><div class="circle-pioneer-list">'+pioneers.map(id=>'<span>'+esc(byId[id]?.name||id)+'</span>').join('')+'</div>':'<p class="note">За выбранный период нет стран, впервые добавленных тобой в книжном клубе.</p>')+'<p class="note">Учитываются только текущие участники. Это дата добавления книги или страны в публикации, а не фактическая дата прочтения.</p></section>';
+ const pioneerSection='<section class="settings-card circle-feature"><h2>Книжный первооткрыватель</h2>'+(pioneers.length?'<strong>'+pioneers.length+' / 195</strong><p class="note">Страны, которые ты первой или первым добавила или добавил в публикациях этого клуба.</p><div class="circle-pioneer-list">'+pioneers.map(id=>'<span>'+esc(byId[id]?.name||id)+'</span>').join('')+'</div>':'<p class="note">За выбранный период нет стран, впервые добавленных тобой в книжном клубе.</p>')+'<p class="note">Учитываются только текущие участники. Это дата добавления страны в публикации клуба, а не фактическая дата прочтения.</p></section>';
  el.innerHTML=heading+'<section class="settings-card"><h2>Рейтинг читателей</h2>'+circleRankMarkup(m,'books','book_rank','books')+(me?'<p class="note">Твоё место: '+me.book_rank+' из '+m.length+'</p>':'')+'</section><section class="settings-card"><h2>Рейтинг географии</h2>'+circleRankMarkup(m,'geography','geo_rank','geo')+(me?'<p class="note">Твоё место: '+me.geo_rank+' из '+m.length+' · страны из списка 195</p>':'')+'</section><section class="settings-card"><h2>Литературная совместимость</h2><p class="note">Общие произведения за все годы</p>'+(peers.length?peers.map(p=>{const member=circleMember(p.id);return member?circlePeerMarkup(member,circleSharedWord(p.shared),'compat'):''}).join(''):'<p class="note">Добавляй книги, чтобы найти пересечения.</p>')+'</section>'+twinSection+popularSection+pioneerSection;
  circleBindPeers(el)
 }
@@ -1102,11 +1151,11 @@ function feedPaint(){
  $('feedStatus').textContent=feedMessage||(feedLoading?'Загружаем ленту…':!feedPosts.length?'Пока нет публикаций. Поделись первой книгой!':'');
  root.innerHTML=feedPosts.map((p,i)=>{
  const own=p.user_id===account.id,member={id:p.user_id,name:p.name,avatar_preset:p.avatar_preset,avatar_path:p.avatar_path};
- return '<article class="feed-post '+(i%2?'feed-reversed':'')+'"><div class="feed-post-head">'+circleAvatar(member,'feed-'+p.id)+'<div><strong>'+esc(p.name)+(own?' · Ты':'')+'</strong><small>'+(p.status==='reading'?'Сейчас читает':'Прочитано')+'</small></div><time class="feed-date">'+esc(feedDate(p.published_at))+'</time></div>'+feedArt(p,p.sticker,feedCustomImages.get(feedCustomKey(p))||feedImages.get(p.cover_path))+'<div class="feed-caption"><strong>'+esc(p.title)+'</strong><small>'+esc(p.author||'Без автора')+'</small>'+((p.countries||[]).length?'<div class="feed-country-line">'+esc(p.countries.map(id=>byId[id]?.name||id).join(' · '))+'</div>':'')+'</div>'+(own?'<button type="button" class="secondary feed-library-action" data-feed-library="'+esc(p.id)+'">'+(feedLibraryBook(p)||p.book_id?'В библиотеке · Открыть':'Добавить в библиотеку')+'</button><div class="feed-owner-actions"><button type="button" class="textbtn" data-feed-edit="'+esc(p.id)+'">Редактировать</button><button type="button" class="danger" data-feed-delete="'+esc(p.id)+'">Удалить</button></div>':'')+'</article>'
+ return '<article class="feed-post '+(i%2?'feed-reversed':'')+'"><div class="feed-post-head">'+circleAvatar(member,'feed-'+p.id)+'<div><strong>'+esc(p.name)+(own?' · Ты':'')+'</strong><small>'+(p.status==='reading'?'Сейчас читает':'Прочитано')+'</small></div><time class="feed-date">'+esc(feedDate(p.published_at))+'</time></div>'+feedArt(p,p.sticker,feedCustomImages.get(feedCustomKey(p))||feedImages.get(p.cover_path))+'<div class="feed-caption"><strong>'+esc(p.title)+'</strong><small>'+esc(p.author||'Без автора')+'</small>'+((p.countries||[]).length?'<div class="feed-country-line">'+esc(p.countries.map(id=>byId[id]?.name||id).join(' · '))+'</div>':'')+'</div>'+feedReactionMarkup(p,own)+(own?'':planFeedMarkup(p))+(own?'<button type="button" class="secondary feed-library-action" data-feed-library="'+esc(p.id)+'">'+(feedLibraryBook(p)||p.book_id?'В библиотеке · Открыть':'Добавить в библиотеку')+'</button><div class="feed-owner-actions"><button type="button" class="textbtn" data-feed-edit="'+esc(p.id)+'">Редактировать</button><button type="button" class="danger" data-feed-delete="'+esc(p.id)+'">Удалить</button></div>':'')+'</article>'
  }).join('');
  feedColorStickers(root);$('feedMore').hidden=!feedHasMore;$('feedMore').disabled=feedLoading;
  root.querySelectorAll('[data-feed-edit]').forEach(b=>b.onclick=()=>{const p=feedPosts.find(x=>x.id===b.dataset.feedEdit&&x.user_id===account?.id);if(p)feedCompose(null,p)});
- root.querySelectorAll('[data-feed-delete]').forEach(b=>b.onclick=()=>feedDelete(b.dataset.feedDelete,b));root.querySelectorAll('[data-feed-library]').forEach(b=>b.onclick=()=>feedToLibrary(b.dataset.feedLibrary,b))
+ root.querySelectorAll('[data-feed-delete]').forEach(b=>b.onclick=()=>feedDelete(b.dataset.feedDelete,b));root.querySelectorAll('[data-feed-library]').forEach(b=>b.onclick=()=>feedToLibrary(b.dataset.feedLibrary,b));root.querySelectorAll('[data-feed-react]').forEach(b=>b.onclick=()=>feedReact(b));root.querySelectorAll('[data-feed-plan]').forEach(b=>b.onclick=()=>planFromFeed(b))
 }
 async function feedLoadImages(seq,uid){
  const paths=[...new Set(feedPosts.filter(p=>!p.has_custom_cover).map(p=>p.cover_path).filter(Boolean))];
@@ -1161,7 +1210,7 @@ function feedSyncSource(){
 }
 function feedPreview(){
  const linked=feedSelectedBook(),b=linked||{title:$('feedTitle').value.trim()||'Название книги',author:$('feedAuthor').value.trim(),cover_url:feedCover};
- $('feedPreview').innerHTML=feedArt(b,$('feedSticker').value,linked?'':feedCurrentCustom());
+ $('feedPreview').innerHTML=feedArt(b,$('feedSticker').value,linked?'':feedCurrentCustom());feedColorStickers($('feedPreview'));
  $('feedRemoveCover').hidden=!!linked||!(feedCover||feedCurrentCustom()||feedCoverData===null);
  $('feedCount').textContent=$('feedSticker').value.length+' / 160';
  $('feedPublish').disabled=feedBusy||feedCoverBusy||!feedAllowed()||(!feedSelectedBook()&&!$('feedTitle').value.trim())||!feedCountries.length
@@ -1245,7 +1294,7 @@ $('feedCoverFile').onchange=async e=>{
 };
 $('feedRemoveCover').onclick=()=>{feedResetCover();feedCover='';feedPreview()};
 async function feedToLibrary(id,btn,source='club'){
- if(!feedAllowed()||feedImportBusy||bookSaving)return;
+ if((source==='lib'?(!ready||!account):!feedAllowed())||feedImportBusy||bookSaving)return;
  const p=(source==='lib'?libraryReadingPosts:feedPosts).find(x=>x.id===id&&x.user_id===account?.id);if(!p)return;
  const existing=feedLibraryBook(p);
  if(existing){openBook(existing);return}
@@ -1255,7 +1304,7 @@ async function feedToLibrary(id,btn,source='club'){
  try{
  let cover=p.has_custom_cover?await feedReadCustom(p):feedSafeCover(p.cover_url);
  if(!cover&&p.cover_path)cover=await readMedia(p.cover_path);
- if(uid!==account?.id||!feedAllowed()||view!==source||bookSaving)return;
+ if(uid!==account?.id||!ready||!clubList.some(c=>c.id===p.club_id)||view!==source||bookSaving)return;
  if(p.has_custom_cover&&!cover)throw Error('Не удалось загрузить обложку.');
  openBook(null);if(view!=='detail')return;
  draftBookId='club-'+p.id;$('title').value=p.title;$('author').value=p.author||'';draftCover=cover||'';picked=[...new Set((p.countries||[]).filter(id=>byId[id]))];
@@ -1279,8 +1328,8 @@ function libraryReadingReset(){
 }
 function libraryReadingPaint(){
  const section=$('libraryReading'),root=$('libraryReadingCards');
- const allowed=feedAllowed()&&libraryReadingOwner===account?.id;
- const posts=allowed?libraryReadingPosts.filter(p=>p.user_id===account.id&&!p.book_id&&!feedLibraryBook(p)):[];
+ const allowed=ready&&!!account&&clubList.length>0&&libraryReadingOwner===account.id;
+ const posts=allowed?libraryReadingPosts.filter(p=>p.user_id===account.id&&clubList.some(c=>c.id===p.club_id)&&!p.book_id&&!feedLibraryBook(p)):[];
  section.hidden=!allowed||(!posts.length&&!libraryReadingError);
  if(section.hidden){root.replaceChildren();libraryReadingSignature='';$('libraryReadingStatus').textContent='';$('libraryReadingRetry').hidden=true;return}
  $('libraryReadingStatus').textContent=libraryReadingError;$('libraryReadingRetry').hidden=!libraryReadingError;
@@ -1288,13 +1337,13 @@ function libraryReadingPaint(){
  if(key===libraryReadingSignature)return;libraryReadingSignature=key;
  root.innerHTML=posts.map(p=>{
  const cover=libraryReadingImages.get(feedCustomKey(p))||feedSafeCover(p.cover_url);
- const countries=(p.countries||[]).map(id=>byId[id]?.name||id).join(' · ');
+ const countries=[clubList.find(c=>c.id===p.club_id)?.name,(p.countries||[]).map(id=>byId[id]?.name||id).join(' · ')].filter(Boolean).join(' · ');
  return '<article class="library-reading-card">'+coverMarkup({title:p.title,author:p.author,cover})+'<div class="library-reading-meta"><span class="library-reading-state">'+(p.status==='reading'?'В процессе':'Прочитано · ещё не в библиотеке')+'</span><h3>'+esc(p.title)+'</h3><p class="muted">'+esc(p.author||'Без автора')+'</p>'+(countries?'<small>'+esc(countries)+'</small>':'')+'<button type="button" class="primary" data-library-reading="'+esc(p.id)+'" '+(feedImportBusy?'disabled':'')+'>Добавить в библиотеку</button></div></article>'
  }).join('');
  root.querySelectorAll('[data-library-reading]').forEach(btn=>btn.onclick=()=>feedToLibrary(btn.dataset.libraryReading,btn,'lib'))
 }
 async function libraryReadingRefresh(){
- if(!feedAllowed()||libraryReadingBusy||document.visibilityState==='hidden')return;
+ if(!ready||!account||!clubList.length||libraryReadingBusy||document.visibilityState==='hidden')return;
  const uid=account.id,seq=++libraryReadingSeq;
  if(libraryReadingOwner!==uid){libraryReadingPosts=[];libraryReadingImages.clear();libraryReadingSignature='';libraryReadingOwner=uid}
  libraryReadingBusy=true;
@@ -1368,6 +1417,146 @@ $('clubEditForm').onsubmit=async e=>{
  }catch(err){if(uid===account?.id)$('clubEditStatus').textContent=String(err?.message||'Не удалось сохранить клуб.')}
  finally{clubEditBusy=false;$('clubEditSave').disabled=false;clubPaint()}
 };
+
+
+/* Club map: reuse the same geographic paths, with the first publisher's avatar. */
+const clubMapNS='http://www.w3.org/2000/svg';
+let clubMapSelection='',clubMapZoom=1,clubMapX=0,clubMapY=0,clubMapDrag=null,clubMapSuppress=0,clubMapPointers=new Map(),clubMapPinch=null;
+function clubMapInit(){
+ for(const target of ['clubMapLayer','clubMapFullLayer']){
+  const host=$(target);if(host.children.length)continue;
+  for(const c of GEO.filter(c=>c.map)){const el=document.createElementNS(clubMapNS,'path');el.setAttribute('d',c.d);el.setAttribute('class','country');el.dataset.id=c.id;el.setAttribute('aria-label',c.name);el.onclick=()=>{if(Date.now()>clubMapSuppress)clubMapSelect(c.id)};host.append(el)}
+ }
+}
+function clubMapCenter(path){
+ try{const d=path.getAttribute('d')||'',parts=d.match(/[Mm][^Mm]*/g)||[d];if(parts.length>1){
+ const largest=parts.filter(x=>x[0]==='M').sort((a,b)=>b.length-a.length)[0];
+ if(largest&&largest.length>20){const temp=document.createElementNS(clubMapNS,'path');temp.setAttribute('d',largest);temp.setAttribute('visibility','hidden');path.parentNode.append(temp);const b=temp.getBBox();temp.remove();if(b.width||b.height)return [b.x+b.width/2,b.y+b.height/2]}
+ }
+ const b=path.getBBox();return [b.x+b.width/2,b.y+b.height/2]}catch(e){return null}
+}
+function clubMapSelect(id){
+ const info=circleData?.map?.find(x=>x.country===id),m=info&&circleMember(info.user_id);
+ if(!info||!m){clubMapSelection='';$('clubMapDetail').hidden=true;$('clubMapFullDetail').textContent='Эта страна пока не открыта в клубе.';return}
+ clubMapSelection=id;const msg='<div class="club-map-founder">'+circleAvatar(m,'map-detail-'+id)+'<span><strong>'+esc(byId[id]?.name||id)+'</strong><small>Первооткрыватель: '+esc(m.name)+' · публикаций: '+Number(info.books||0)+'</small></span></div>';
+ $('clubMapDetail').hidden=false;$('clubMapDetail').innerHTML=msg;$('clubMapFullDetail').innerHTML=msg.replaceAll('map-detail-','map-full-detail-')
+}
+function clubMapPaint(){
+ const records=feedAllowed()&&Array.isArray(circleData?.map)?circleData.map:[],lookup=new Map(records.map(x=>[x.country,x]));
+ clubMapInit();
+ const opened=records.filter(x=>sovereign.has(x.country)).length;
+ $('clubMapNote').textContent=opened+' / 195 стран · Аватар показывает, кто первым добавил страну действия в этот клуб.';
+ for(const [lid,mid,full] of [['clubMapLayer','clubMapMarkers',false],['clubMapFullLayer','clubMapFullMarkers',true]]){
+  const host=$(lid),markers=$(mid);markers.replaceChildren();
+  for(const path of host.querySelectorAll('path[data-id]')){
+   const id=path.dataset.id,x=lookup.get(id);path.setAttribute('fill',color(x?.books||0,id));if(!x||!circleMember(x.user_id)||(full&&!$('clubMapDialog').open)||(!full&&view!=='club'))continue;
+   const pos=clubMapCenter(path);if(!pos||!pos.every(Number.isFinite))continue;
+   const member=circleMember(x.user_id),size=full?Math.max(9,34/clubMapZoom):30;
+   const fo=document.createElementNS(clubMapNS,'foreignObject');fo.setAttribute('x',pos[0]-size/2);fo.setAttribute('y',pos[1]-size/2);fo.setAttribute('width',size);fo.setAttribute('height',size);fo.setAttribute('class','club-map-avatar');
+   const el=document.createElement('div');el.setAttribute('xmlns','http://www.w3.org/1999/xhtml');el.className='club-map-avatar-inner';el.innerHTML=circleAvatar(member,(full?'full':'preview')+'-'+id);el.title=(byId[id]?.name||id)+' · '+member.name;fo.append(el);fo.onclick=()=>{if(Date.now()>clubMapSuppress)clubMapSelect(id)};markers.append(fo)
+  }
+ }
+ if(clubMapSelection&&lookup.has(clubMapSelection))clubMapSelect(clubMapSelection);else{$('clubMapDetail').hidden=true;$('clubMapFullDetail').textContent='Нажми на страну, чтобы увидеть первооткрывателя.'}
+}
+function clubMapSet(z,x,y,paint=true){
+ clubMapZoom=Math.max(1,Math.min(32,z));const w=1000/clubMapZoom,h=480/clubMapZoom;
+ clubMapX=Math.max(0,Math.min(1000-w,x));clubMapY=Math.max(0,Math.min(480-h,y));
+ $('clubWorldFull').setAttribute('viewBox',[clubMapX,clubMapY,w,h].join(' '));
+ if(paint)clubMapPaint()
+}
+function clubMapZoomBy(f){const z=Math.max(1,Math.min(32,clubMapZoom*f));clubMapSet(z,clubMapX+500/clubMapZoom-500/z,clubMapY+240/clubMapZoom-240/z)}
+$('clubMapOpen').onclick=()=>{if(!feedAllowed())return;$('clubMapTitle').textContent='Карта · '+(clubList.find(c=>c.id===activeClub)?.name||'Клуб');$('clubMapDialog').showModal();clubMapSet(1,0,0)};
+$('clubMapClose').onclick=()=>$('clubMapDialog').close();$('clubZoomIn').onclick=()=>clubMapZoomBy(1.7);$('clubZoomOut').onclick=()=>clubMapZoomBy(1/1.7);$('clubZoomReset').onclick=()=>clubMapSet(1,0,0);
+const clubMapSvg=$('clubWorldFull');
+function clubMapScale(){const r=clubMapSvg.getBoundingClientRect();return Math.max(.001,Math.min(r.width/(1000/clubMapZoom),r.height/(480/clubMapZoom)))}
+function clubMapTouchGeometry(){const a=[...clubMapPointers.values()];if(a.length<2)return null;return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.max(1,Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y))}}
+clubMapSvg.addEventListener('pointerdown',e=>{clubMapPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(clubMapPointers.size>1){clubMapPinch=clubMapTouchGeometry();clubMapDrag=null;clubMapSuppress=Date.now()+250;for(const id of clubMapPointers.keys())try{clubMapSvg.setPointerCapture(id)}catch(err){}}else clubMapDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}});
+clubMapSvg.addEventListener('pointermove',e=>{
+ if(!clubMapPointers.has(e.pointerId))return;clubMapPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(clubMapPointers.size>1){const next=clubMapTouchGeometry(),old=clubMapPinch;if(old&&next){const scale=clubMapScale(),z=Math.max(1,Math.min(32,clubMapZoom*next.d/old.d));clubMapSet(z,clubMapX+500/clubMapZoom-500/z-(next.x-old.x)/scale,clubMapY+240/clubMapZoom-240/z-(next.y-old.y)/scale,false)}clubMapPinch=next;clubMapSuppress=Date.now()+300;return}
+ if(!clubMapDrag||clubMapDrag.id!==e.pointerId)return;const dx=e.clientX-clubMapDrag.x,dy=e.clientY-clubMapDrag.y;if(!clubMapDrag.moved&&Math.hypot(dx,dy)<5)return;
+ if(!clubMapDrag.moved){clubMapDrag.moved=true;try{clubMapSvg.setPointerCapture(e.pointerId)}catch(err){}}
+ const scale=clubMapScale();clubMapSet(clubMapZoom,clubMapX-dx/scale,clubMapY-dy/scale,false);clubMapDrag.x=e.clientX;clubMapDrag.y=e.clientY;clubMapSuppress=Date.now()+300
+});
+function clubMapEnd(e){clubMapPointers.delete(e.pointerId);if(clubMapPinch||clubMapDrag?.moved)clubMapSuppress=Date.now()+300;clubMapPinch=null;clubMapDrag=null;if(!clubMapPointers.size&&Date.now()<clubMapSuppress)clubMapPaint()}
+clubMapSvg.addEventListener('pointerup',clubMapEnd);clubMapSvg.addEventListener('pointercancel',clubMapEnd);
+$('clubMapDialog').addEventListener('close',()=>{clubMapPointers.clear();clubMapDrag=null;clubMapPinch=null});
+/* Book-character reaction stickers. */
+const reactionNames={book:'Нравится',pin:'Хочу узнать больше',era:'Зацепило'};
+function reactionMascot(kind){const m=mascotSpec(kind);return '<svg viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate('+m.angle+' 40 40)">'+m.parts.map(([d,fill,stroke,w])=>'<path d="'+d+'" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"':'')+'/>').join('')+'</g></svg>'}
+function feedReactionMarkup(p,own){
+ const kinds=Object.keys(reactionNames),shown=own?kinds.filter(k=>Number(p.reactions?.[k]||0)>0):kinds;
+ if(!shown.length)return '';
+ return '<div class="feed-reactions" aria-label="Реакции">'+shown.map(k=>{
+ const count=Number(p.reactions?.[k]||0),selected=p.my_reaction===k;
+ return own?'<span class="reaction-sticker" title="'+reactionNames[k]+'">'+reactionMascot(k)+'<small>'+count+'</small></span>':'<button type="button" class="reaction-sticker '+(selected?'active':'')+'" data-feed-react="'+esc(p.id)+'" data-kind="'+k+'" aria-label="'+reactionNames[k]+'" aria-pressed="'+selected+'">'+reactionMascot(k)+(count?'<small>'+count+'</small>':'')+'</button>'
+ }).join('')+'</div>'
+}
+let reactionPending=new Set();
+async function feedReact(btn){
+ const id=btn.dataset.feedReact,kind=btn.dataset.kind,cid=activeClub,uid=account?.id;
+ if(!feedAllowed()||!reactionNames[kind]||reactionPending.has(id))return;
+ const p=feedPosts.find(x=>x.id===id&&x.user_id!==uid);if(!p)return;
+ reactionPending.add(id);btn.disabled=true;
+ try{const r=await db.rpc('atlas_club_react',{p_club:cid,p_id:id,p_kind:kind});if(uid!==account?.id||cid!==activeClub||!feedAllowed())return;if(r.error)throw r.error;
+ const post=feedPosts.find(x=>x.id===id);if(post){const prev=post.my_reaction;post.reactions={...(post.reactions||{})};if(prev)post.reactions[prev]=Math.max(0,Number(post.reactions[prev]||0)-1);post.my_reaction=r.data?kind:null;if(post.my_reaction)post.reactions[kind]=Number(post.reactions[kind]||0)+1;feedPaint()}
+ }catch(e){if(uid===account?.id&&cid===activeClub)toast('Не удалось сохранить реакцию.')}
+ finally{reactionPending.delete(id);btn.disabled=false}
+}
+/* Private reading plans, saved independently of club membership. */
+let planRows=[],planOwner=null,planSeq=0,planBusy=false,planExpanded=false,planImages=new Map(),planError='',planSaving=false;
+function plansReset(){++planSeq;planRows=[];planOwner=null;planBusy=false;planExpanded=false;planImages.clear();planError='';planSaving=false;if($('planDialog').open)$('planDialog').close();plansPaint()}
+function planMatches(p){return planRows.some(x=>catalogNorm(x.title)===catalogNorm(p.title)&&catalogNorm(x.author||'')===catalogNorm(p.author||''))}
+function planFeedMarkup(p){
+ const saved=planMatches(p);return '<button type="button" class="textbtn feed-plan-action" data-feed-plan="'+esc(p.id)+'" '+(saved?'disabled':'')+'><svg class="icon" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/>'+(saved?'<path d="m9 10 2 2 4-4"/>':'<path d="M12 7v7m-3-3h6"/>')+'</svg>'+(saved?'В книжных планах':'Хочу почитать')+'</button>'
+}
+function plansPaint(){
+ const rows=ready&&account&&planOwner===account.id?planRows.filter(p=>!books.some(b=>b.id==='plan-'+p.id)):[];
+ $('plansCount').textContent=rows.length?rows.length+' · '+(rows.length===1?'книга':rows.length%10>=2&&rows.length%10<=4&&!(rows.length%100>=12&&rows.length%100<=14)?'книги':'книг'):'Книжные планы';
+ $('plansBody').hidden=!planExpanded;$('plansToggle').setAttribute('aria-expanded',String(planExpanded));$('plansStatus').textContent=planError;
+ $('plansList').innerHTML=rows.length?rows.map(p=>'<article class="plan-row">'+coverMarkup({title:p.title,author:p.author,cover:planImages.get(p.id)||validCoverLink(p.cover_url)})+'<div><strong>'+esc(p.title)+'</strong><small>'+esc(p.author||'Без автора')+'</small><div class="plan-row-actions"><button type="button" class="textbtn" data-plan-open="'+esc(p.id)+'">В библиотеку</button><button type="button" class="textbtn" data-plan-remove="'+esc(p.id)+'">Убрать</button></div></div></article>').join(''):'<p class="note">Сохраняй сюда книги из лент клубов или добавляй свои.</p>';
+ $('plansList').querySelectorAll('[data-plan-open]').forEach(b=>b.onclick=()=>planToLibrary(b));$('plansList').querySelectorAll('[data-plan-remove]').forEach(b=>b.onclick=()=>planRemove(b))
+}
+async function plansRefresh(){
+ if(!ready||!account||planBusy||document.visibilityState==='hidden')return;
+ const uid=account.id,seq=++planSeq;planBusy=true;if(planOwner!==uid){planRows=[];planImages.clear();planOwner=uid}
+ try{
+ const r=await db.rpc('atlas_plan_list');if(seq!==planSeq||uid!==account?.id||!ready)return;if(r.error||!Array.isArray(r.data))throw r.error||Error('Не удалось получить планы');
+ const old=JSON.stringify(planRows.map(p=>p.id));planRows=r.data;planError='';const keep=new Set(planRows.map(p=>p.id));for(const k of planImages.keys())if(!keep.has(k))planImages.delete(k);plansPaint();
+ if(old!==JSON.stringify(planRows.map(p=>p.id))&&view==='club'&&clubPane==='feed')feedPaint();
+ if(planExpanded&&view==='lib'){const pending=planRows.filter(p=>p.has_custom_cover&&!planImages.has(p.id));for(let i=0;i<pending.length;i+=4){await Promise.all(pending.slice(i,i+4).map(async p=>{try{const q=await db.rpc('atlas_plan_cover',{p_id:p.id});if(seq===planSeq&&uid===account?.id&&feedValidCustom(q.data))planImages.set(p.id,q.data)}catch(e){}}));if(seq!==planSeq)return;plansPaint()}}
+ }catch(e){if(seq===planSeq&&uid===account?.id){planError='Не удалось обновить книжные планы.';plansPaint()}}
+ finally{if(seq===planSeq)planBusy=false}
+}
+$('plansToggle').onclick=()=>{planExpanded=!planExpanded;plansPaint();if(planExpanded)void plansRefresh()};
+$('plansAdd').onclick=()=>{if(!ready||!account)return;$('planForm').reset();$('planFormStatus').textContent='';$('planDialog').showModal()};
+$('planClose').onclick=()=>{if(!planSaving)$('planDialog').close()};$('planDialog').addEventListener('cancel',e=>{if(planSaving)e.preventDefault()});
+async function planSaveRecord(p,coverData=null){
+ const uid=account.id;const r=await db.rpc('atlas_plan_save',{p_id:crypto.randomUUID(),p_title:p.title,p_author:p.author||'',p_countries:p.countries||[],p_cover_url:validCoverLink(p.cover_url)||null,p_cover_data:coverData});if(uid!==account?.id||!ready)return false;if(r.error||!r.data)throw r.error||Error('Не удалось сохранить книгу');
+ if(planOwner!==uid){planOwner=uid;planRows=[];planImages.clear()}
+ if(!planRows.some(x=>x.id===r.data)){planRows.unshift({id:r.data,title:p.title,author:p.author||'',countries:p.countries||[],cover_url:p.cover_url||null,has_custom_cover:!!coverData});if(coverData)planImages.set(r.data,coverData)}
+ plansPaint();if(view==='club'&&clubPane==='feed')feedPaint();return true
+}
+$('planForm').onsubmit=async e=>{e.preventDefault();if(!ready||!account||planSaving)return;const title=$('planTitle').value.trim(),author=$('planAuthor').value.trim();if(!title)return;const uid=account.id;planSaving=true;$('planSave').disabled=true;try{if(await planSaveRecord({title,author,countries:[]})){$('planDialog').close();planExpanded=true;plansPaint();toast('Добавлено в книжные планы')}}catch(err){if(uid===account?.id)$('planFormStatus').textContent=String(err?.message||'Не удалось сохранить книгу.')}finally{planSaving=false;$('planSave').disabled=false}};
+async function planFromFeed(btn){
+ const p=feedPosts.find(x=>x.id===btn.dataset.feedPlan),uid=account?.id,cid=activeClub;
+ if(!p||!feedAllowed()||planSaving||planMatches(p))return;planSaving=true;btn.disabled=true;
+ try{let cover=null;try{if(p.has_custom_cover)cover=await feedReadCustom(p);else if(p.cover_path){const data=await readMedia(p.cover_path);if(feedValidCustom(data))cover=data;else if(data){const blob=await(await fetch(data)).blob();for(const max of [700,500,350]){const v=await fileImage(blob,max);if(feedValidCustom(v)){cover=v;break}}}}}catch(e){}
+ if(uid!==account?.id||cid!==activeClub||!feedAllowed())return;
+ if(await planSaveRecord(p,cover))toast('Добавлено в «Хочу почитать»')
+ }catch(e){if(uid===account?.id)toast('Не удалось добавить книгу в планы.')}
+ finally{planSaving=false;btn.disabled=false}
+}
+async function planRemove(btn){const p=planRows.find(x=>x.id===btn.dataset.planRemove);if(!p||!ready||!account||!confirm('Убрать книгу из планов?'))return;const uid=account.id;btn.disabled=true;try{const r=await db.rpc('atlas_plan_delete',{p_id:p.id});if(uid!==account?.id||!ready)return;if(r.error||!r.data)throw r.error||Error('Не удалось удалить');planRows=planRows.filter(x=>x.id!==p.id);planImages.delete(p.id);plansPaint()}catch(e){if(uid===account?.id){toast('Не удалось удалить книгу из планов.');btn.disabled=false}}}
+async function planToLibrary(btn){
+ const p=planRows.find(x=>x.id===btn.dataset.planOpen);if(!p||!ready||!account||bookSaving||feedImportBusy||!confirm('Книга уже прочитана? После сохранения она попадёт в статистику.'))return;
+ const uid=account.id;feedImportBusy=true;btn.disabled=true;
+ try{let cover=planImages.get(p.id)||validCoverLink(p.cover_url);if(p.has_custom_cover&&!planImages.has(p.id)){const r=await db.rpc('atlas_plan_cover',{p_id:p.id});if(r.error||!feedValidCustom(r.data))throw Error('Не удалось загрузить обложку.');cover=r.data}
+ if(uid!==account?.id||!ready||view!=='lib'||bookSaving)return;
+ openBook(null);if(view!=='detail')return;draftBookId='plan-'+p.id;$('title').value=p.title;$('author').value=p.author||'';draftCover=cover||'';picked=[...new Set((p.countries||[]).filter(id=>byId[id]))];$('finishedOn').value=formatReadDate(localToday());$('catalogQuery').value=p.title;drawChips();refreshDetail()
+ }catch(e){if(uid===account?.id)toast(String(e?.message||'Не удалось перенести книгу.'))}
+ finally{feedImportBusy=false;btn.disabled=false}
+}
 
 if(navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('atlas-standalone');
 
