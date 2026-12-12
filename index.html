@@ -373,7 +373,23 @@ html[data-theme=light] .club-tabs button.active{color:var(--ink)}
 .plan-row strong,.plan-row small{display:block;overflow-wrap:anywhere}
 .plan-row small{font-size:12px;color:var(--muted);margin:3px 0}
 .plan-row-actions{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:5px}
-html[data-theme=light] .club-map-preview,html[data-theme=light] .club-map-full{background:#d9dce6}
+/* Club map: one continuous light surface, with the same discovery colors as the personal map. */
+html[data-theme=light] .club-map-panel{background:linear-gradient(145deg,#eeebf7 0%,#f8f7fb 75%);border-color:var(--line);box-shadow:none}
+html[data-theme=light] .club-map-panel .club-map-preview{background:transparent;border-radius:0}
+html[data-theme=light] .club-map-panel .mapcaption{color:var(--ink)}
+html[data-theme=light] .club-map-panel #clubMapOpen{color:var(--accent)}
+html[data-theme=light] .club-map-panel #clubMapNote{color:var(--muted)}
+html[data-theme=light] .club-map-panel #clubMapDetail{color:var(--ink)}
+html[data-theme=light] .club-map-panel #clubMapDetail .club-map-founder small{color:var(--muted)}
+html[data-theme=light] .club-map-panel .club-discovery-book{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0}
+html[data-theme=light] #clubMapDialog{background:var(--panel);border-color:var(--line);color:var(--ink)}
+html[data-theme=light] #clubMapDialog .club-map-full{background:#f4f3f8;border-radius:12px}
+html[data-theme=light] #clubMapDialog #clubMapClose{color:var(--ink);border-color:var(--line)}
+html[data-theme=light] #clubWorld .country,html[data-theme=light] #clubWorldFull .country{stroke:#a8a4b9;stroke-width:.7}
+html[data-theme=light] #clubWorld .country[fill="#34374c"],html[data-theme=light] #clubWorldFull .country[fill="#34374c"]{fill:#d8d5e4}
+html[data-theme=light] #clubWorld .country:hover,html[data-theme=light] #clubWorld .country:focus,html[data-theme=light] #clubWorld .country.selected,html[data-theme=light] #clubWorldFull .country:hover,html[data-theme=light] #clubWorldFull .country:focus,html[data-theme=light] #clubWorldFull .country.selected{stroke:#7658c2;stroke-width:1.6}
+html[data-theme=light] .club-map-avatar-inner{border-color:#fff;box-shadow:0 0 0 .6px #a8a4b9}
+
 
 #clubSettingsSelectRow{display:block;color:var(--muted);font-size:13px;margin:12px 0}
 #clubSettingsSelect{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font-size:16px}
