@@ -673,9 +673,16 @@ function avatarEyes(face){
  if(face==='curious')return eye(38,54,10,23)+eye(63,49,10,17);
  return eye(37,52,12,23)+eye(63,52,12,23);
 }
+// Seasonal artwork is presentation-only: the same ten profile preset IDs are preserved.
+function avatarHolidaySeason(date=new Date()){
+ const month=date.getMonth();return month===11||(month===0&&date.getDate()<=14)
+}
+function avatarSantaHat(){
+ return '<g aria-hidden="true"><path d="M27 14 C29 4 34 -7 46 -9 C57 -12 65 -7 70 1 L62 5 Q58 1 57 13 L72 14 Z" fill="#e52d3e"/><path d="M47 -9 C55 -11 65 -7 70 1 L62 5 Q58 1 57 13 L49 13 Q53 0 47 -9Z" fill="#c91e32"/><circle cx="69" cy="3" r="6.5" fill="#fffdf5"/><rect x="25" y="12" width="49" height="10" rx="5" fill="#fffdf5"/></g>'
+}
 function defaultAvatar(index=0,key='avatar'){
- const v=avatarPresets[((Number(index)||0)%avatarPresets.length+avatarPresets.length)%avatarPresets.length], l=('x' in v)?v.x:(100-v.w)/2,r=l+v.w,clipId=`clip-${key}`;
- return `<svg class="default-mascot" viewBox="0 0 100 100" role="img" aria-label="Книжный персонаж ATLAS"><defs><clipPath id="${clipId}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${clipId})"><rect width="100" height="100" fill="${v.bg}"/><g transform="rotate(${v.angle} 50 50)"><path d="M${l-5} 24 Q${l-5} 10 ${l+12} 10 H${r-10} Q${r+2} 10 ${r+2} 22 V148 H${l-5}Z" fill="${v.back}"/><path d="M${l+5} 24 Q${l+5} 16 ${l+16} 16 H${r-8} Q${r-3} 16 ${r-3} 23 V31 H${l+5}Z" fill="#fff4dc"/><path d="M${l} 30 Q${l} 22 ${l+13} 22 H${r-8} Q${r+6} 22 ${r+6} 38 V152 H${l}Z" fill="${v.body}"/>${avatarEyes(v.face)}</g></g></svg>`;
+ const v=avatarPresets[((Number(index)||0)%avatarPresets.length+avatarPresets.length)%avatarPresets.length], l=('x' in v)?v.x:(100-v.w)/2,r=l+v.w,clipId=`clip-${key}`,holiday=avatarHolidaySeason();
+ return `<svg class="default-mascot" viewBox="0 0 100 100" role="img" aria-label="Книжный персонаж ATLAS"><defs><clipPath id="${clipId}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${clipId})"><rect width="100" height="100" fill="${v.bg}"/><g transform="${holiday?'translate(0 13) ':''}rotate(${v.angle} 50 50)"><path d="M${l-5} 24 Q${l-5} 10 ${l+12} 10 H${r-10} Q${r+2} 10 ${r+2} 22 V148 H${l-5}Z" fill="${v.back}"/><path d="M${l+5} 24 Q${l+5} 16 ${l+16} 16 H${r-8} Q${r-3} 16 ${r-3} 23 V31 H${l+5}Z" fill="#fff4dc"/><path d="M${l} 30 Q${l} 22 ${l+13} 22 H${r-8} Q${r+6} 22 ${r+6} 38 V152 H${l}Z" fill="${v.body}"/>${avatarEyes(v.face)}${holiday?avatarSantaHat():''}</g></g></svg>`;
 }
 function avatarMarkup(slot,key){return safeImage(profile.avatar)?`<img src="${esc(profile.avatar)}" alt="Профиль">`:defaultAvatar(profile.avatarPreset,`${slot}-${key}`)}
 function renderAvatarChoices(){const host=$('avatarChoices');if(!host)return;host.innerHTML=avatarPresets.map((v,i)=>`<button type="button" class="avatar-choice ${profile.avatarPreset===i?'selected':''}" data-avatar-preset="${i}" aria-label="Стартовая аватарка ${i+1}" aria-pressed="${profile.avatarPreset===i?'true':'false'}">${defaultAvatar(i,'choice-'+i)}</button>`).join('');host.querySelectorAll('[data-avatar-preset]').forEach(btn=>btn.onclick=async()=>{profile.avatarPreset=Number(btn.dataset.avatarPreset)||0;profile.avatar='';const saving=saveProfile();drawAvatar();if(await saving)toast('Стартовая аватарка сохранена в облаке')})}
