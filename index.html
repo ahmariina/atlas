@@ -1418,7 +1418,7 @@ async function feedRefresh(more=false){
  const incoming=Array.isArray(r.data.posts)?r.data.posts:[];
  const target=notificationTarget;
  if(target&&target.club_id===activeClub&&!more&&!incoming.some(p=>p.id===target.post_id)){
-  const ts=Date.parse(target.post_published_at);if(Number.isFinite(ts)){const older=await db.rpc('atlas_club_feed',{p_club:activeClub,p_before:new Date(ts+1).toISOString(),p_before_id:'ffffffff-ffff-ffff-ffff-ffffffffffff'});if(seq!==feedSeq||uid!==account?.id||!feedAllowed())return;const found=older.data?.posts?.find(p=>p.id===target.post_id);if(found)incoming.push(found)}
+  const ts=Date.parse(target.post_published_at);if(Number.isFinite(ts)){const older=await db.rpc('atlas_club_feed',{p_club:activeClub,p_before:new Date(ts+1).toISOString(),p_before_id:'ffffffff-ffff-ffff-ffff-ffffffffffff'});if(seq!==feedSeq||uid!==account?.id||!feedAllowed())return;const found=older.data?.posts?.find(p=>p.id===target.post_id);if(found)incoming.unshift(found)}
  }
  const cfg=clubList.find(c=>c.id===activeClub);if(cfg&&r.data.settings)Object.assign(cfg,r.data.settings);clubPublicationPaint();
  feedPosts=more?[...feedPosts,...incoming.filter(p=>!feedPosts.some(x=>x.id===p.id))]:incoming;
@@ -1954,7 +1954,7 @@ function notificationPaint(){
 }
 async function notificationRefresh(){
  if(!ready||!account||!db||notificationBusy||notificationWriteBusy||document.visibilityState==='hidden')return;
- const uid=account.id;if(notificationOwner!==uid){notificationReset();notificationOwner=uid}
+ const uid=account.id;if(notificationOwner!==uid){const wasOpen=$('notificationDialog').open;notificationReset();notificationOwner=uid;if(wasOpen)$('notificationDialog').showModal()}
  const seq=++notificationSeq;notificationBusy=true;notificationError='';notificationPaint();
  try{const r=await db.rpc('atlas_notifications_list');if(seq!==notificationSeq||uid!==account?.id||!ready)return;if(r.error||!Array.isArray(r.data?.items))throw r.error||Error('Не удалось получить уведомления');notificationItems=r.data.items;notificationUnread=Math.max(0,Number(r.data.unread)||0)}
  catch(e){if(seq===notificationSeq&&uid===account?.id)notificationError='Не удалось обновить уведомления.'}
