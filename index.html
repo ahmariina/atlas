@@ -1957,7 +1957,7 @@ function notificationPaint(){
  const badge=$('notificationBadge');badge.hidden=notificationUnread===0;badge.textContent=notificationUnread>99?'99+':String(notificationUnread);$('notificationOpen').setAttribute('aria-label',notificationUnread?'Уведомления, непрочитанных: '+notificationUnread:'Уведомления');
  if(!$('notificationDialog').open){$('notificationList').replaceChildren();return}
  $('notificationSummary').textContent=notificationUnread?'Непрочитанных: '+notificationUnread:notificationItems.length?'Всё прочитано':'';
- $('notificationMarkAll').hidden=notificationUnread===0;$('notificationMarkAll').disabled=notificationWriteBusy;
+ $('notificationMarkAll').hidden=notificationUnread===0||!notificationError;$('notificationMarkAll').disabled=notificationWriteBusy;
  $('notificationStatus').textContent=notificationError||(notificationBusy&&!notificationItems.length?'Загружаем…':!notificationItems.length?(notificationPrefs?.personal_enabled===false&&notificationPrefs?.general_enabled===false?'Все уведомления отключены в настройках.':'Пока нет уведомлений.') :'');
  const icons={comment:'<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 9h10M7 13h7"/>',update:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.5 5.5 9 9m6 6 3.5 3.5m0-13L15 9m-6 6-3.5 3.5"/>'};
  $('notificationList').innerHTML=notificationItems.map(n=>'<button type="button" class="notification-item '+(n.is_read?'':'unread')+'" data-notice-kind="'+esc(n.kind)+'" data-notice-id="'+esc(n.id)+'"><span class="notification-glyph"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+(icons[n.kind]||icons.update)+'</svg></span><span class="notification-copy"><strong>'+esc(n.title)+(n.is_read?'':'<i class="notification-dot" aria-label="Непрочитанное"></i>')+'</strong><small>'+(n.kind==='comment'?'Комментарий':'Обновление Атласа')+' · '+esc(feedDate(n.created_at))+'</small><p>'+esc(n.body)+'</p>'+(n.kind==='comment'?'<span class="notification-link">Перейти к публикации →</span>':'')+'</span></button>').join('');
@@ -1966,10 +1966,10 @@ function notificationPaint(){
 async function notificationRefresh(){
  if(!ready||!account||!db||notificationBusy||notificationWriteBusy||document.visibilityState==='hidden')return;
  const uid=account.id;if(notificationOwner!==uid){const wasOpen=$('notificationDialog').open;notificationReset();notificationOwner=uid;if(wasOpen)$('notificationDialog').showModal()}
- const seq=++notificationSeq;notificationBusy=true;notificationError='';notificationPaint();
- try{const r=await db.rpc('atlas_notifications_list');if(seq!==notificationSeq||uid!==account?.id||!ready)return;if(r.error||!Array.isArray(r.data?.items))throw r.error||Error('Не удалось получить уведомления');notificationItems=r.data.items;notificationUnread=Math.max(0,Number(r.data.unread)||0);notificationPrefs=r.data.preferences||{personal_enabled:true,general_enabled:true}}
+ const seq=++notificationSeq;notificationBusy=true;notificationError='';notificationPaint();let loaded=false;
+ try{const r=await db.rpc('atlas_notifications_list');if(seq!==notificationSeq||uid!==account?.id||!ready)return;if(r.error||!Array.isArray(r.data?.items))throw r.error||Error('Не удалось получить уведомления');notificationItems=r.data.items;notificationUnread=Math.max(0,Number(r.data.unread)||0);notificationPrefs=r.data.preferences||{personal_enabled:true,general_enabled:true};loaded=true}
  catch(e){if(seq===notificationSeq&&uid===account?.id)notificationError='Не удалось обновить уведомления.'}
- finally{if(seq===notificationSeq&&uid===account?.id){notificationBusy=false;notificationPaint()}}
+ finally{if(seq===notificationSeq&&uid===account?.id){notificationBusy=false;notificationPaint();if(loaded&&$('notificationDialog').open&&document.visibilityState==='visible'&&notificationUnread>0)void notificationReadAll()}}
 }
 async function notificationMark(n){
  if(n.is_read)return true;const uid=account?.id;if(!uid||notificationWriteBusy)return false;
@@ -1997,12 +1997,13 @@ function notificationScrollTarget(){
 }
 $('notificationOpen').onclick=()=>{if(!ready||!account)return;if(!$('notificationDialog').open)$('notificationDialog').showModal();notificationPaint();void notificationRefresh()};
 $('notificationClose').onclick=()=>$('notificationDialog').close();
-$('notificationMarkAll').onclick=async()=>{
- if(!ready||!account||notificationWriteBusy||!notificationItems.length)return;const uid=account.id,until=notificationItems[0].created_at;notificationWriteBusy=true;++notificationSeq;notificationBusy=false;notificationPaint();
+async function notificationReadAll(){
+ if(!ready||!account||notificationWriteBusy||!notificationItems.length||!notificationUnread)return;const uid=account.id,until=notificationItems[0].created_at;notificationWriteBusy=true;++notificationSeq;notificationBusy=false;notificationPaint();
  try{const r=await db.rpc('atlas_notifications_read_all',{p_until:until});if(uid!==account?.id||!ready)return;if(r.error||!r.data)throw r.error||Error('Не удалось отметить уведомления');for(const n of notificationItems)n.is_read=true;notificationUnread=0}
  catch(e){if(uid===account?.id)notificationError='Не удалось отметить уведомления.'}
- finally{if(uid===account?.id){notificationWriteBusy=false;notificationPaint();void notificationRefresh()}}
-};
+ finally{if(uid===account?.id){notificationWriteBusy=false;notificationPaint()}}
+}
+$('notificationMarkAll').onclick=()=>void notificationReadAll();
 async function notificationSetPreference(kind,enabled){
  const uid=account?.id,key=kind==='personal'?'personal_enabled':'general_enabled';
  if(!ready||!uid||!notificationPrefs||notificationOwner!==uid||notificationWriteBusy||notificationPrefSaving){notificationPreferencesPaint();return}
