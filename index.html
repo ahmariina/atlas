@@ -334,7 +334,7 @@ html[data-theme=light] .club-tabs button.active{color:var(--ink)}
 #clubEditForm input:not([type=checkbox]),#planForm input{font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink)}
 #clubRenameOpen{display:block;width:100%;margin-bottom:10px;padding:10px;border-radius:10px}
 .club-map-panel{margin-bottom:15px}
-.club-map-preview{width:100%;border-radius:12px;background:#282b3c;overflow:hidden}
+.club-map-preview{width:100%;border-radius:0;background:transparent;overflow:hidden}
 #clubWorld{display:block;width:100%;height:auto;aspect-ratio:1000/480}
 .club-map-avatar{overflow:visible;cursor:pointer}
 .club-map-avatar-inner{height:100%;width:100%;border:1.6px solid #fff;border-radius:50%;box-sizing:border-box;overflow:hidden;background:#d7b4ee}
@@ -344,7 +344,7 @@ html[data-theme=light] .club-tabs button.active{color:var(--ink)}
 .club-map-founder strong,.club-map-founder small{display:block}
 .club-map-founder small{font-size:12px;color:var(--muted)}
 #clubMapDialog{width:min(96vw,1000px);max-width:1000px}
-.club-map-full{width:100%;height:min(64dvh,580px);background:#282b3c;border-radius:12px;overflow:hidden}
+.club-map-full{width:100%;height:min(64dvh,580px);background:radial-gradient(ellipse at 48% 20%,#30354e 0%,#202338 50%,#191b2a 100%);border-radius:12px;overflow:hidden}
 #clubWorldFull{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab}
 .club-map-controls{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;touch-action:manipulation}
 #clubMapDialog .club-map-controls button{touch-action:manipulation;-webkit-user-select:none;user-select:none;min-height:44px}
@@ -373,23 +373,22 @@ html[data-theme=light] .club-tabs button.active{color:var(--ink)}
 .plan-row strong,.plan-row small{display:block;overflow-wrap:anywhere}
 .plan-row small{font-size:12px;color:var(--muted);margin:3px 0}
 .plan-row-actions{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:5px}
-/* Club map: one continuous light surface, with the same discovery colors as the personal map. */
-html[data-theme=light] .club-map-panel{background:linear-gradient(145deg,#eeebf7 0%,#f8f7fb 75%);border-color:var(--line);box-shadow:none}
-html[data-theme=light] .club-map-panel .club-map-preview{background:transparent;border-radius:0}
-html[data-theme=light] .club-map-panel .mapcaption{color:var(--ink)}
-html[data-theme=light] .club-map-panel #clubMapOpen{color:var(--accent)}
-html[data-theme=light] .club-map-panel #clubMapNote{color:var(--muted)}
-html[data-theme=light] .club-map-panel #clubMapDetail{color:var(--ink)}
-html[data-theme=light] .club-map-panel #clubMapDetail .club-map-founder small{color:var(--muted)}
-html[data-theme=light] .club-map-panel .club-discovery-book{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0}
-html[data-theme=light] #clubMapDialog{background:var(--panel);border-color:var(--line);color:var(--ink)}
-html[data-theme=light] #clubMapDialog .club-map-full{background:#f4f3f8;border-radius:12px}
-html[data-theme=light] #clubMapDialog #clubMapClose{color:var(--ink);border-color:var(--line)}
-html[data-theme=light] #clubWorld .country,html[data-theme=light] #clubWorldFull .country{stroke:#a8a4b9;stroke-width:.7}
-html[data-theme=light] #clubWorld .country[fill="#34374c"],html[data-theme=light] #clubWorldFull .country[fill="#34374c"]{fill:#d8d5e4}
-html[data-theme=light] #clubWorld .country:hover,html[data-theme=light] #clubWorld .country:focus,html[data-theme=light] #clubWorld .country.selected,html[data-theme=light] #clubWorldFull .country:hover,html[data-theme=light] #clubWorldFull .country:focus,html[data-theme=light] #clubWorldFull .country.selected{stroke:#7658c2;stroke-width:1.6}
-html[data-theme=light] .club-map-avatar-inner{border-color:#fff;box-shadow:0 0 0 .6px #a8a4b9}
-
+/* Both maps deliberately retain a single dark surface in either app theme. */
+html[data-theme=light] .club-map-panel{color:#f6f4fb}
+html[data-theme=light] .club-map-panel .mapcaption{color:#f6f4fb}
+html[data-theme=light] .club-map-panel #clubMapOpen{color:#c6b7ff}
+html[data-theme=light] .club-map-panel #clubMapNote,html[data-theme=light] .club-map-panel #clubMapDetail .club-map-founder small{color:#c5c6db}
+html[data-theme=light] .club-map-panel #clubMapDetail{color:#f6f4fb}
+.club-map-panel .club-discovery-book{background:transparent;border:0;border-top:1px solid #ffffff20;border-radius:0;padding:10px 0 0}
+.club-map-panel .club-discovery-book strong{color:#f6f4fb}
+.club-map-panel .club-discovery-book small,.club-map-panel .club-discovery-book span{color:#c5c6db}
+html[data-theme=light] #clubMapDialog{background:#191b2a;color:#f6f4fb;border-color:#303348}
+html[data-theme=light] #clubMapDialog #clubMapClose{color:#f6f4fb;border-color:#ffffff20}
+html[data-theme=light] #clubMapDialog .club-map-controls .secondary{background:#2b2e43;color:#f6f4fb;border-color:#ffffff20}
+html[data-theme=light] #clubMapDialog .textbtn{color:#c6b7ff}
+html[data-theme=light] #clubMapDialog .club-map-founder small,html[data-theme=light] #clubMapDialog .club-discovery-book small,html[data-theme=light] #clubMapDialog .club-discovery-book span{color:#c5c6db}
+html[data-theme=light] #clubMapDialog .club-discovery-book{background:transparent;border-color:#ffffff20}
+html[data-theme=light] #clubMapDialog .club-discovery-book strong{color:#f6f4fb}
 
 #clubSettingsSelectRow{display:block;color:var(--muted);font-size:13px;margin:12px 0}
 #clubSettingsSelect{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font-size:16px}
