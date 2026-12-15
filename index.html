@@ -1550,7 +1550,9 @@ async function feedReadCustom(p){
  if(r.error)throw r.error;const v=feedValidCustom(r.data);if(!v)throw Error('Не удалось получить обложку публикации.');return v
 }
 function feedCurrentCustom(){return feedCoverData===null?feedCoverPreview:feedCoverData}
-function feedLibraryBook(p){return books.find(b=>b.id===(p.book_id||'club-'+p.id))}
+function readingNorm(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+function sameReadingBook(a,b){const t=readingNorm(a.title),x=readingNorm(a.author).split(' ').filter(Boolean),y=readingNorm(b.author).split(' ').filter(Boolean);return !!t&&t===readingNorm(b.title)&&x.length>0&&y.length>0&&(x.join(' ')===y.join(' ')||(x.length===y.length&&x.every((v,i)=>v===y[i]||((v.length===1||y[i].length===1)&&v[0]===y[i][0]))))}
+function feedLibraryBook(p){return books.find(b=>b.id===(p.book_id||'club-'+p.id))||books.find(b=>sameReadingBook(b,p))}
 function feedDrawCountries(){
  $('feedCountryChips').innerHTML=feedCountries.map(id=>'<span class="chip">'+esc(byId[id]?.name||id)+'<button type="button" data-feed-remove-country="'+esc(id)+'" aria-label="Убрать страну">×</button></span>').join('');
  $('feedCountryChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{feedCountries=feedCountries.filter(c=>c!==b.dataset.feedRemoveCountry);feedDrawCountries();feedPreview()})
@@ -1733,6 +1735,7 @@ function feedCompose(b=null,p=null,librarySource=null){
  if(feedBusy||(libraryEdit?(!ready||!account||!p):(!feedAllowed()||(!p&&!clubCanPost()&&!(b&&clubList.some(c=>clubCanPost(c.id)))))))return;
  if(!$('feedDialog').open)$('feedDialog').showModal();feedCancelSearch();feedResetCover();feedDraft={id:p?.id||crypto.randomUUID(),uid:account.id,club:p?.club_id||(clubCanPost()?activeClub:clubList.find(c=>clubCanPost(c.id))?.id||activeClub),existing:!!p,libraryEdit,personal,status:p?.status};$('feedEditorEyebrow').textContent=personal?'Личная библиотека':'Книжный клуб';const clubPick=$('feedClubSelect');clubPick.replaceChildren(...clubList.filter(c=>p?c.id===feedDraft.club:clubCanPost(c.id)).map(c=>new Option(c.name,c.id)));clubPick.value=feedDraft.club;clubPick.disabled=!!p;feedCover=p?.cover_url||'';feedCoverData=p?.has_custom_cover?null:'';feedCoverPreview=p?.has_custom_cover?(personal?planImages.get(p.id):libraryReadingImages.get(feedCustomKey(p))||feedCustomImages.get(feedCustomKey(p)))||'':'';const pick=$('feedBookSelect');
  pick.replaceChildren(new Option('Ввести новую книгу',''));for(const x of [...books].reverse())pick.add(new Option(x.title+(x.author?' — '+x.author:''),x.id));
+ if(!p)for(const x of libraryReadingPosts.filter((x,i,arr)=>!x.book_id&&!feedLibraryBook(x)&&!arr.slice(0,i).some(y=>sameReadingBook(x,y))))pick.add(new Option('Сейчас читаю: '+x.title+' — '+x.author,'reading:'+x.id));
  pick.value=b?.id||p?.book_id||'';
  $('feedReadStatus').value=p?.status||(b?'finished':'reading');
  $('feedTitle').value=p?.title||'';$('feedAuthor').value=p?.author||'';$('feedSticker').value=p?.sticker||'';
@@ -1793,7 +1796,7 @@ $('feedBack').onclick=()=>{if(!feedBusy)$('feedDialog').close()};
 $('feedDialog').addEventListener('cancel',e=>{if(feedBusy)e.preventDefault();else if(!$('feedCountryResults').hidden){e.preventDefault();feedCloseCountryPicker()}});
 $('feedDialog').addEventListener('close',()=>{feedCloseCountryPicker();feedCancelSearch();feedResetCover();feedDraft=null;feedCover='';feedCountries=[];$('feedForm').reset()});
 $('feedClubSelect').onchange=()=>{if(feedDraft&&clubCanPost($('feedClubSelect').value))feedDraft.club=$('feedClubSelect').value;crosspostPaint('feedCrosspost',feedDraft,160);feedPreview()};
-$('feedBookSelect').onchange=()=>{feedCancelSearch();feedResetCover();feedCover='';feedCountries=[...(feedSelectedBook()?.countries||[])];$('feedCountrySearch').value='';$('feedReadStatus').value=feedSelectedBook()?'finished':'reading';feedSyncSource()};
+$('feedBookSelect').onchange=()=>{const v=$('feedBookSelect').value;if(v.startsWith('reading:')){const p=libraryReadingPosts.find(x=>x.id===v.slice(8));if(p){$('feedBookSelect').value='';feedCancelSearch();feedResetCover();$('feedTitle').value=p.title;$('feedAuthor').value=p.author||'';feedCountries=[...(p.countries||[])];feedCover=p.cover_url||'';feedCoverData=libraryReadingImages.get(feedCustomKey(p))||'';feedCoverPreview=feedCoverData;$('feedReadStatus').value='reading';feedSyncSource();return}}feedCancelSearch();feedResetCover();feedCover='';feedCountries=[...(feedSelectedBook()?.countries||[])];$('feedCountrySearch').value='';$('feedReadStatus').value=feedSelectedBook()?'finished':'reading';feedSyncSource()};
 $('feedTitle').oninput=$('feedAuthor').oninput=()=>{feedCancelSearch();if(!feedDraft?.libraryEdit)feedCover='';feedPreview()};
 
 $('feedCountrySearch').oninput=$('feedCountrySearch').onfocus=feedCountrySearch;
@@ -1910,7 +1913,8 @@ function libraryReadingPaint(){
  const allowed=ready&&!!account,clubAllowed=allowed&&libraryReadingOwner===account.id;
  const posts=clubAllowed?libraryReadingPosts.filter(p=>p.user_id===account.id&&clubList.some(c=>c.id===p.club_id)&&!p.book_id&&!feedLibraryBook(p)):[];
  const local=allowed&&planOwner===account.id?planRows.filter(p=>['reading','postponed'].includes(p.status)&&!books.some(b=>b.id==='plan-'+p.id)):[];
- const active=[...local.filter(p=>p.status==='reading').map(p=>[p,'personal']),...posts.filter(p=>p.status!=='postponed').map(p=>[p,'club'])];
+ const uniqueReading=list=>list.filter(([p],i)=>!list.slice(0,i).some(([q])=>sameReadingBook(p,q)));
+ const active=uniqueReading([...local.filter(p=>p.status==='reading').map(p=>[p,'personal']),...posts.filter(p=>p.status!=='postponed').map(p=>[p,'club'])]);
  const postponed=[...local.filter(p=>p.status==='postponed').map(p=>[p,'personal']),...posts.filter(p=>p.status==='postponed').map(p=>[p,'club'])];
  section.hidden=!allowed;paused.hidden=!allowed||!postponed.length;$('libraryPostponedOpen').hidden=!allowed||!postponed.length;$('libraryPostponedEmpty').hidden=!!postponed.length;$('libraryReadingEmpty').hidden=!!active.length;$('libraryPostponedCount').textContent=postponed.length?'· '+postponed.length:'';
  $('libraryReadingStatus').textContent=[libraryReadingError,planError].filter(Boolean).join(' ');$('libraryReadingRetry').hidden=!(libraryReadingError||planError);
