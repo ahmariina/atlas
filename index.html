@@ -1553,7 +1553,7 @@ function feedCurrentCustom(){return feedCoverData===null?feedCoverPreview:feedCo
 function readingNorm(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
 function sameReadingBook(a,b){const t=readingNorm(a.title).replace(/ /g,''),x=readingNorm(a.author).split(' ').filter(Boolean),y=readingNorm(b.author).split(' ').filter(Boolean);return !!t&&t===readingNorm(b.title).replace(/ /g,'')&&([...x].sort().join(' ')=== [...y].sort().join(' ')||(x.length===y.length&&x.length>=2&&x.some((v,i)=>v===y[i]&&v.length>1)&&x.every((v,i)=>v===y[i]||((v.length===1||y[i].length===1)&&v[0]===y[i][0]))))}
 async function canonicalReadingPlans(uid){const r=await db.rpc('atlas_plan_list');if(r.error||!Array.isArray(r.data))throw r.error||Error('Не удалось проверить дубликаты');if(uid!==account?.id||!ready)throw Error('Аккаунт изменился');return r.data}
-function matchingReadingPlan(rows,p){const matches=rows.filter(x=>sameReadingBook(x,p));if(matches.length>1)throw Error('В библиотеке несколько совпадений. Выбери нужную карточку.');return matches[0]||null}
+function matchingReadingPlan(rows,p){const linked=p.id&&rows.find(x=>x.post_ids?.includes(p.id));if(linked)return linked;const matches=rows.filter(x=>sameReadingBook(x,p));if(matches.length>1)throw Error('В библиотеке несколько совпадений. Выбери нужную карточку.');return matches[0]||null}
 function feedLibraryBook(p){return books.find(b=>b.id===(p.book_id||'club-'+p.id))||books.find(b=>sameReadingBook(b,p))}
 function feedDrawCountries(){
  $('feedCountryChips').innerHTML=feedCountries.map(id=>'<span class="chip">'+esc(byId[id]?.name||id)+'<button type="button" data-feed-remove-country="'+esc(id)+'" aria-label="Убрать страну">×</button></span>').join('');
@@ -1773,7 +1773,7 @@ async function feedPublish(e){
  if(!b&&!draft.existing&&!draft.libraryEdit){
   duplicateBook=books.find(x=>sameReadingBook(x,{title,author}));
   if(duplicateBook){if(!confirm('«'+duplicateBook.title+'» уже есть среди прочитанных. Связать новую публикацию с этой книгой?'))return;}
-  else{duplicatePlan=matchingReadingPlan(await canonicalReadingPlans(uid),{title,author});if(duplicatePlan&&draft.selectedPlan!==duplicatePlan.id&&!confirm('«'+duplicatePlan.title+'» уже есть в личной библиотеке. Объединить записи? Новая публикация сохранится отдельно.'))return;}
+  else{const rows=await canonicalReadingPlans(uid);duplicatePlan=rows.find(x=>x.id===draft.selectedPlan)||matchingReadingPlan(rows,{title,author});if(duplicatePlan&&draft.selectedPlan!==duplicatePlan.id&&!confirm('«'+duplicatePlan.title+'» уже есть в личной библиотеке. Объединить записи? Новая публикация сохранится отдельно.'))return;}
  }
  const targetClub=draft.club,targets=crosspostTargets(draft,sticker,'sticker'),multi=targets.length>1,bookPayload={p_book_id:(b||duplicateBook)?.id||null,p_title:duplicatePlan?.title||title,p_author:duplicatePlan?.author||author,p_status:duplicateBook?'finished':status,p_cover_url:(b||duplicateBook)?null:feedCover||duplicatePlan?.cover_url||null,p_cover_data:(b||duplicateBook)?'':feedCoverData,p_countries:countries};const r=draft.personal?await db.rpc('atlas_plan_edit',{p_id:id,p_title:title,p_author:author,p_countries:countries,p_cover_url:feedCover||null,p_cover_data:feedCoverData}):multi?await db.rpc('atlas_club_crosspost',{p_targets:targets,...bookPayload}):await db.rpc('atlas_club_publish',{p_club:targetClub,p_id:id,p_sticker:sticker,...bookPayload});
  if(uid!==account?.id||!ready||feedDraft!==draft)return;
@@ -2000,7 +2000,7 @@ async function clubReadingStatus(btn,source){
  try{
   const r=await db.rpc('atlas_club_set_reading_status',{p_club:p.club_id||activeClub,p_id:p.id,p_status:status});
   if(uid!==account?.id||!ready)return;if(r.error||!r.data)throw r.error||Error('Не удалось изменить статус');
-  for(const list of [feedPosts,libraryReadingPosts,planRows])for(const x of list)if(x.id===p.id||((list===planRows||x.user_id===uid)&&sameReadingBook(x,p))){x.status=status;}
+  for(const list of [feedPosts,libraryReadingPosts,planRows])for(const x of list)if(x.id===p.id||(list===planRows&&x.post_ids?.includes(p.id))||((list===planRows||x.user_id===uid)&&sameReadingBook(x,p))){x.status=status;}
   libraryReadingSignature='';plansPaint();if(view==='club')feedPaint();circleSchedule();++planSeq;planBusy=false;void plansRefresh();
   toast(status==='postponed'?'Книга отложена':'Чтение продолжено');
  }catch(e){if(uid===account?.id)toast(String(e?.message||'Не удалось изменить статус.'))}
@@ -2345,7 +2345,7 @@ async function personalReadingStatus(btn){
  try{const r=await db.rpc('atlas_plan_set_status',{p_id:p.id,p_status:status});
  if(uid!==account?.id||!ready)return;if(r.error||!r.data)throw r.error||Error('Не удалось изменить статус');
  const current=planRows.find(x=>x.id===p.id);if(current)current.status=status;else planRows.unshift({...p,status});
- for(const x of feedPosts)if(x.user_id===uid&&sameReadingBook(x,p))x.status=status;libraryReadingSignature='';plansPaint();if(view==='club')feedPaint();circleSchedule();toast(status==='postponed'?'Книга отложена':'Чтение начато');
+ for(const x of feedPosts)if(x.user_id===uid&&(p.post_ids?.includes(x.id)||sameReadingBook(x,p)))x.status=status;libraryReadingSignature='';plansPaint();if(view==='club')feedPaint();circleSchedule();toast(status==='postponed'?'Книга отложена':'Чтение начато');
  }catch(e){if(uid===account?.id)toast(String(e?.message||'Не удалось изменить статус.'))}
  finally{readingStatusBusy=false;btn.disabled=false}
 }
@@ -2379,12 +2379,12 @@ async function planFromFeed(btn){
 }
 async function planRemove(btn){
  const p=planRows.find(x=>x.id===btn.dataset.planRemove),uid=account?.id;
- if(!p||!ready||!uid||planOwner!==uid||readingStatusBusy||feedImportBusy||planSaving||!confirm('Удалить «'+p.title+'» из списка? Книга не будет перенесена в отложенные.'))return;
+ if(!p||!ready||!uid||planOwner!==uid||readingStatusBusy||feedImportBusy||planSaving)return;if(p.post_ids?.length){toast('Эта книга связана с клубными публикациями. Можно отложить чтение, не удаляя публикации.');return}if(!confirm('Удалить «'+p.title+'» из списка? Книга не будет перенесена в отложенные.'))return;
  readingStatusBusy=true;btn.disabled=true;
  try{
   const r=await db.rpc('atlas_plan_delete',{p_id:p.id});if(uid!==account?.id||!ready)return;if(r.error||!r.data)throw r.error||Error('Не удалось удалить');
   ++planSeq;planBusy=false;planRows=planRows.filter(x=>x.id!==p.id);planImages.delete(p.id);libraryReadingSignature='';plansPaint();if(view==='club')feedPaint();toast('Книга удалена из списка');
- }catch(e){if(uid===account?.id)toast('Не удалось удалить книгу из списка.')}
+ }catch(e){if(uid===account?.id)toast(String(e?.message||'Не удалось удалить книгу из списка.'))}
  finally{readingStatusBusy=false;btn.disabled=false}
 }
 async function planToLibrary(btn){
