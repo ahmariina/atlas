@@ -1415,7 +1415,7 @@ function circlePaintMatches(){
  const detail=$('circleDetailMatch');if(detail)circleMatchButton(detail,editing);feedAccess()
 }
 function circleAvatar(m,key){
- const url=circleAvatars.get(m.avatar_path);
+ const url=m.id===account?.id&&safeImage(profile.avatar)?profile.avatar:circleAvatars.get(m.avatar_path);
  return '<span class="circle-avatar">'+(url?'<img src="'+esc(url)+'" alt="">':defaultAvatar(m.avatar_preset,'circle-'+key+'-'+m.id))+'</span>'
 }
 function circleSharedWord(n){return n%100>=11&&n%100<=14?n+' общих книг':n%10===1?n+' общая книга':n%10>=2&&n%10<=4?n+' общие книги':n+' общих книг'}
