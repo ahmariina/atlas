@@ -1439,9 +1439,9 @@ function annualRecapTree(g,p){
  // Warm book peeks from behind the left branch; cool book stands in the foreground.
  g.save();g.translate(252,1430);g.rotate(-.16);drawStoryMascot(g,'book',-100,-100,205,warm);g.restore();
  g.save();g.translate(540,1270);g.fillStyle='#8c654d';g.fillRect(-24,300,48,100);for(let i=0;i<3;i++){const y=-240+i*140,w=130+i*76;g.fillStyle=['#427a68','#316553','#245645'][i];g.beginPath();g.moveTo(0,y);g.lineTo(-w,y+245);g.quadraticCurveTo(0,y+280,w,y+245);g.closePath();g.fill()}for(const [x,y,col] of [[-65,-45,p.top[1]],[70,55,p.front],[-125,150,'#f3c778'],[145,190,p.bottom[1]],[0,245,p.top[0]]]){g.fillStyle=col;g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.fill()}g.fillStyle='#ffdc87';g.beginPath();for(let i=0;i<10;i++){let t=-Math.PI/2+i*Math.PI/5,v=i%2?13:32;g.lineTo(Math.cos(t)*v,-270+Math.sin(t)*v)}g.closePath();g.fill();g.restore();
- arm(warm.front,303,1435,325,1391,370,1385,-.35);bauble(382,1390,'#f3c778');
+ arm(warm.front,331,1460,347,1407,370,1385,-.35);bauble(382,1390,'#f3c778');
  g.save();g.translate(812,1554);g.rotate(.15);drawStoryMascot(g,'book',-108,-108,216,p);g.restore();
- arm(p.front,754,1510,726,1480,695,1454,.65);bauble(685,1460,p.top[1]);
+ arm(p.front,738,1558,706,1518,695,1454,.65);bauble(685,1460,p.top[1]);
 }
 
 function annualRecapDraw(r,kind){const {c,g,p}=annualRecapBase(r,kind),n=r.list.length,feminine=normalizeVerb(profile.storyVerb)==='прочитала';
@@ -1454,12 +1454,12 @@ function annualRecapDraw(r,kind){const {c,g,p}=annualRecapBase(r,kind),n=r.list.
   annualRecapBody(g,'Твоя книга года',250,62,120);const f=r.favorite,img=r.image;
   // Lay out the visible numerator and denominator using real glyph bounds, for every rating.
   const score=Number.isInteger(f.rating)?String(f.rating):ratingText(f),scoreLayer=document.createElement('canvas');scoreLayer.width=1080;scoreLayer.height=1920;const sg=scoreLayer.getContext('2d');
-  const coverX=score.length===1?305:253,coverAngle=-.12,coverW=img?Math.min(score.length===1?365:310,560*img.naturalWidth/img.naturalHeight):310,coverH=img?coverW*img.naturalHeight/img.naturalWidth:420;
+  const coverX=score.length===1?390:325,coverAngle=-.12,coverW=img?Math.min(score.length===1?365:310,560*img.naturalWidth/img.naturalHeight):310,coverH=img?coverW*img.naturalHeight/img.naturalWidth:420;
   const coverRight=coverX+(coverW*Math.cos(coverAngle)+coverH*Math.abs(Math.sin(coverAngle)))/2;
-  const minInkX=Math.max(coverRight-22,score.length===1?485:425),right=1000;
-  let scoreSize=score.length===1?650:score.length===2?455:385,suffixSize=score.length===1?155:125;
+  const minInkX=Math.max(coverRight-86,score.length===1?490:405),right=1020;
+  let scoreSize=score.length===1?650:score.length===2?455:385,suffixSize=score.length===1?118:105;
   function glyphRun(t,z){sg.font='750 '+z+'px Arial, sans-serif';const spacing=-z*.045;let cursor=0,left=Infinity,right=-Infinity;const glyphs=[];for(const ch of t){const m=sg.measureText(ch);glyphs.push({ch,x:cursor});left=Math.min(left,cursor-(m.actualBoundingBoxLeft||0));right=Math.max(right,cursor+(m.actualBoundingBoxRight||m.width));cursor+=m.width+spacing}return {glyphs,left,right,width:right-left}}
-  let num=glyphRun(score,scoreSize),suffix=glyphRun('/10',suffixSize),gap=22;
+  let num=glyphRun(score,scoreSize),suffix=glyphRun('/10',suffixSize),gap=16;
   while(num.width+gap+suffix.width>right-minInkX&&scoreSize>150){scoreSize-=8;if(scoreSize<260&&suffixSize>95)suffixSize-=2;num=glyphRun(score,scoreSize);suffix=glyphRun('/10',suffixSize)}
   function paintRun(run,z,x){for(const v of run.glyphs)storyText(sg,v.ch,x-run.left+v.x,835,z,'#fff',750,'left')}
   const scoreLeft=right-suffix.width-gap-num.width;paintRun(num,scoreSize,scoreLeft);paintRun(suffix,suffixSize,right-suffix.width);g.save();g.globalAlpha=.52;g.drawImage(scoreLayer,0,0);g.restore();
