@@ -607,7 +607,12 @@ button.feed-photo-frame{cursor:zoom-in}
 #feedForm .feed-no-country input[type=checkbox]{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:var(--accent)}
 </style><style>
 #bookForm .nonfiction-check{display:flex;align-items:center;gap:8px;margin:12px 0;color:var(--muted);font-size:13px;font-weight:400}
-#bookForm .nonfiction-check input{appearance:auto;width:17px;height:17px;flex:none;margin:0;padding:0;accent-color:var(--accent)}
+#bookForm .nonfiction-check input[type=checkbox]{-webkit-appearance:none!important;appearance:none!important;display:inline-grid;place-content:center;box-sizing:border-box;width:20px!important;height:20px!important;min-width:20px;min-height:20px;flex:0 0 20px;margin:0!important;padding:0!important;border:1.5px solid var(--muted);border-radius:5px!important;background:transparent;box-shadow:none;cursor:pointer;vertical-align:middle}
+#bookForm .nonfiction-check input[type=checkbox]::before{content:none}
+#bookForm .nonfiction-check input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+#bookForm .nonfiction-check input[type=checkbox]:checked::after{content:'';display:block;width:6px;height:10px;border:solid #211c30;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg);box-sizing:border-box}
+#bookForm .nonfiction-check input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#bookForm .nonfiction-check{min-height:32px;cursor:pointer}
 .literature-track{height:9px;border-radius:20px;overflow:hidden;background:var(--line);display:flex;margin:14px 0}
 .literature-track i,.literature-labels span:first-child i{background:#bca8ee}
 .literature-track b,.literature-labels span:last-child i{background:#8ac8ba}
