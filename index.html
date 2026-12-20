@@ -2993,6 +2993,14 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#notifications')op
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&view==='settings')void pushDeviceRefresh()});
 if(navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('atlas-standalone');
 
+/* Russian typography: keep short function words with the following word, and dashes with the preceding word.
+   Applies to static and newly rendered UI copy, never modifies form values or stored records. */
+const atlasGluePattern=/(^|[\s\u00a0(«„])([АаИиВвКкСсУуОо]|[Вв]о|[Нн]а|[Нн]е|[Нн]и|[Нн]о|[Дд]а|[Дд]о|[Зз]а|[Ии]з|[Оо]т|[Пп]о|[Сс]о|[Кк]о|[Оо]б|[Пп]од|[Нн]ад|[Пп]ри|[Бб]ез|[Дд]ля|[Пп]ро|[Ии]ли|[Жж]е|[Лл]и|[Бб]ы|[Чч]то|[Кк]ак|[Чч]ем|[Тт]о)[ \t]+(?=\S)/gu;
+function atlasGlueText(value){return value.replace(atlasGluePattern,'$1$2\u00a0').replace(/([\p{L}\p{N}»”)"’])[ \t]+([—–])(?=[ \t\u00a0]|$)/gu,'$1\u00a0$2')}
+function atlasTypeset(root){if(!root)return;const excluded='script,style,textarea,input,select,option,pre,code,svg,canvas,[contenteditable=true]';if(root.nodeType===3){if(root.parentElement&&!root.parentElement.closest(excluded)){const next=atlasGlueText(root.nodeValue);if(next!==root.nodeValue)root.nodeValue=next}return}if(root.nodeType!==1||root.closest(excluded))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){return n.parentElement?.closest(excluded)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});let n;while(n=w.nextNode()){const next=atlasGlueText(n.nodeValue);if(next!==n.nodeValue)n.nodeValue=next}}
+atlasTypeset(document.body);
+const atlasTypographyObserver=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')atlasTypeset(r.target);else for(const n of r.addedNodes)atlasTypeset(n)}});
+atlasTypographyObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 window.atlasBootReady?.();startAtlas();
 
 </script></body></html>
