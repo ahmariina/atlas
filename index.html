@@ -1600,7 +1600,9 @@ function feedArt(b,sticker,image){
 function validClubPhoto(v){return typeof v==='string'&&v.length<=1200000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:''}
 function photoPostMarkup(b,body,photo,cover){
  const src=validClubPhoto(photo),thumb=safeImage(cover)||feedSafeCover(b.cover_url)||safeImage(b.cover);
- return '<div class="feed-photo-post"><div class="feed-photo-frame">'+(src?'<img src="'+esc(src)+'" alt="Фотография к публикации" loading="lazy" decoding="async">':'<div class="feed-photo-placeholder">'+(b.has_photo?'Фотография загружается…':'Загрузи фотографию')+'</div>')+'</div><div class="feed-photo-book">'+coverMarkup({...b,cover:thumb})+'<div class="feed-photo-book-info"><strong>'+esc(b.title||'Название книги')+'</strong><small>'+esc(b.author||'Без автора')+'</small>'+((b.countries||[]).length?'<small>'+esc(b.countries.map(id=>byId[id]?.name||id).join(' · '))+'</small>':'')+'</div></div>'+(body?'<p class="feed-photo-body">'+esc(body)+'</p>':'')+'</div>'
+ const blob=typeof cover==='string'&&cover.startsWith('blob:')?cover:'';
+ const miniature=blob?coverMarkup({...b,cover:''}).replace('</div></div>','</div><img src="'+esc(blob)+'" alt="Обложка книги" onerror="this.hidden=true"></div>'):coverMarkup({...b,cover:thumb});
+ return '<div class="feed-photo-post"><div class="feed-photo-frame">'+(src?'<img src="'+esc(src)+'" alt="Фотография к публикации" loading="lazy" decoding="async">':'<div class="feed-photo-placeholder">'+(b.has_photo?'Фотография загружается…':'Загрузи фотографию')+'</div>')+'</div><div class="feed-photo-book">'+miniature+'<div class="feed-photo-book-info"><strong>'+esc(b.title||'Название книги')+'</strong><small>'+esc(b.author||'Без автора')+'</small>'+((b.countries||[]).length?'<small>'+esc(b.countries.map(id=>byId[id]?.name||id).join(' · '))+'</small>':'')+'</div></div>'+(body?'<p class="feed-photo-body">'+esc(body)+'</p>':'')+'</div>'
 }
 async function readClubPhoto(p){
  const key=feedCustomKey(p),cached=feedPhotoImages.get(key);if(cached)return cached;
