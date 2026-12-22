@@ -1,5 +1,5 @@
 /* Atlas: cache only known public application files; never user data or auth callbacks. */
-const CACHE='atlas-static-v45';
+const CACHE='atlas-static-v46';
 const ROOT=new URL(self.registration.scope);
 const url=p=>new URL(p,ROOT).href;
 const HOME=url('index.html'),OFFLINE=url('offline.html');
@@ -28,17 +28,18 @@ self.addEventListener('push',event=>{
  let p={};try{p=event.data?.json()||{}}catch(e){}
  const title=typeof p.title==='string'?p.title.slice(0,100):'Atlas';
  const body=typeof p.body==='string'?p.body.slice(0,200):'Открой приложение, чтобы посмотреть уведомления.';
- const kind=['comment','update','test'].includes(p.kind)?p.kind:'notice';
+ const kind=['comment','update','test','founder_stats'].includes(p.kind)?p.kind:'notice';
  const id=typeof p.id==='string'&&/^[a-f0-9-]{36}$/i.test(p.id)?p.id:'';
  event.waitUntil(self.registration.showNotification(title,{body,icon:url('icon-192.png?v=3'),badge:url('icon-192.png?v=3'),tag:id?'atlas-'+kind+'-'+id:undefined,data:{kind,id}}));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();
  event.waitUntil((async()=>{
- const target=new URL('./#notifications',ROOT).href;
+ const founder=event.notification.data?.kind==='founder_stats';
+ const target=new URL(founder?'./#founder-stats':'./#notifications',ROOT).href;
  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
  const client=windows.find(c=>{const u=new URL(c.url);return u.origin===ROOT.origin&&HOME_PATHS.has(u.pathname)});
- if(client){try{await client.focus();client.postMessage({type:'atlas-notifications-open'});return}catch(e){}}
+ if(client){try{await client.focus();client.postMessage({type:founder?'atlas-founder-stats-open':'atlas-notifications-open'});return}catch(e){}}
  await self.clients.openWindow(target)
  })());
 });
