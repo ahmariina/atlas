@@ -992,13 +992,23 @@ function renderShelf(){
  const uid=account?.id||null;if(uid!==shelfOwner){shelfReset();shelfOwner=uid}
  const list=shelfOrder(libFiltered()),root=$('libraryShelfGrid');
  const n=list.length,word=n%100>=11&&n%100<=14?'книг':n%10===1?'книга':n%10>=2&&n%10<=4?'книги':'книг';$('shelfCount').textContent=n+' '+word;$('libraryShelfOpen').setAttribute('aria-label','Открыть прочитанные книги: '+list.length);
- const same=shelfRows.length===list.length&&list.every((b,i)=>{const a=shelfRows[i];return a&&a.id===b.id&&a.title===b.title&&a.author===b.author&&a.cover===b.cover});if(same&&root.childElementCount)return;
+ const same=shelfRows.length===list.length&&list.every((b,i)=>{const a=shelfRows[i];return a&&a.id===b.id&&a.title===b.title&&a.author===b.author&&a.cover===b.cover});if(same&&root.childElementCount){for(const book of list)void shelfResolveColor(book,uid);return;}
  shelfRows=list.map(b=>({id:b.id,title:b.title,author:b.author,cover:b.cover}));
  const existingIds=new Set(books.map(b=>b.id));for(const id of shelfColorCache.keys())if(!existingIds.has(id))shelfColorCache.delete(id);
  root.innerHTML=list.length?list.map(shelfSpine).join(''):'<span class="shelf-empty">На этой полке пока нет книг</span>';
- const generation=++shelfGeneration,spines=new Map([...root.querySelectorAll('[data-shelf-id]')].map(el=>[el.dataset.shelfId,el]));
- const pending=list.map(b=>({id:b.id,src:coverSource(b)})).filter(b=>b.src&&shelfColorCache.get(b.id)?.src!==b.src);
- void (async()=>{for(let i=0;i<pending.length;i+=3){if(generation!==shelfGeneration||uid!==account?.id)return;await Promise.all(pending.slice(i,i+3).map(async b=>{const img=await safeExportImage(b.src),color=shelfSample(img);if(generation!==shelfGeneration||uid!==account?.id)return;if(color){shelfColorCache.set(b.id,{src:b.src,color});const el=spines.get(b.id);if(el){el.style.setProperty('--spine-color',color);el.style.setProperty('--spine-ink',shelfInk(color))}}}))}})()
+ ++shelfGeneration;
+ for(const book of list)void shelfResolveColor(book,uid);
+
+}
+const shelfColorJobs=new Map();
+async function shelfResolveColor(book,uid){
+ const src=coverSource(book);if(!src||!uid||shelfColorCache.get(book.id)?.src===src)return;
+ const key=uid+'|'+book.id+'|'+shelfHash(src);if(shelfColorJobs.has(key))return;
+ const storageKey='atlas-spine-accent-v2:'+key;
+ const apply=color=>{if(account?.id!==uid||coverSource(books.find(b=>b.id===book.id)||{})!==src)return;shelfColorCache.set(book.id,{src,color});for(const el of $('libraryShelfGrid').querySelectorAll('[data-shelf-id]'))if(el.dataset.shelfId===book.id){el.style.setProperty('--spine-color',color);el.style.setProperty('--spine-ink',shelfInk(color))}};
+ try{const saved=localStorage.getItem(storageKey);if(/^#[0-9a-f]{6}$/i.test(saved||'')){apply(saved);return}}catch(e){}
+ shelfColorJobs.set(key,true);
+ try{const img=await atlasWithin(readerCoverImage(src),25000),color=shelfSample(img);if(color){apply(color);try{localStorage.setItem(storageKey,color)}catch(e){}}}catch(e){}finally{shelfColorJobs.delete(key)}
 }
 function syncGalleryYear(){const main=$('libYear'),dialog=$('libraryGalleryYear');if(dialog.innerHTML!==main.innerHTML)dialog.innerHTML=main.innerHTML;dialog.value=libYear}
 function renderLibrary(){renderShelf();syncGalleryYear();if($('libraryGalleryDialog').open)renderGallery();libraryReadingPaint();plansPaint()}
@@ -1801,7 +1811,7 @@ async function makeShelfCanvas(list,period,page,total,count,token){
  const c=document.createElement('canvas'),W=1080,H=1920;c.width=W;c.height=H;const g=c.getContext('2d'),uid=account?.id;
  // Match the library's exact palette and spine proportions, including books without covers.
  const colors=new Map();
- await mapLimited(list,6,async b=>{if(token!==rankToken||uid!==account?.id)return;const src=coverSource(b),cached=shelfColorCache.get(b.id);let color=shelfColor(b);if(src&&(!cached||cached.src!==src)){const img=await safeExportImage(src);const sampled=shelfSample(img);if(sampled&&token===rankToken&&uid===account?.id){color=sampled;shelfColorCache.set(b.id,{src,color})}}colors.set(b.id,color)});
+ await mapLimited(list,6,async b=>{if(token!==rankToken||uid!==account?.id)return;const src=coverSource(b),cached=shelfColorCache.get(b.id);let color=shelfColor(b);if(src&&(!cached||cached.src!==src)){const img=await readerCoverImage(src);const sampled=shelfSample(img);if(sampled&&token===rankToken&&uid===account?.id){color=sampled;shelfColorCache.set(b.id,{src,color})}}colors.set(b.id,color)});
  if(token!==rankToken||uid!==account?.id)return null;
  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#262638');bg.addColorStop(1,'#151620');g.fillStyle=bg;g.fillRect(0,0,W,H);
  function txt(t,x,y,size,ink,weight=500,align='left'){g.font=weight+' '+size+'px Arial, sans-serif';g.textAlign=align;g.textBaseline='alphabetic';g.fillStyle=ink;g.fillText(t,x,y)}
