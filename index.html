@@ -3575,27 +3575,31 @@ $('newReadingStatus').onchange=()=>{const active=$('newReadingStatus').value==='
 $('libraryStartReading').onclick=()=>{openBook();$('newReadingStatus').value='reading';$('newReadingStatus').onchange()};
 async function saveNewReadingCard(){
  if(!ready||!account||bookSaving)return;
+ if(pending||failed.length){bookError('Сначала дождись завершения сохранения или повтори несохранённые изменения.');return}
  const originalId=editing,uid=account.id,title=$('title').value.trim(),author=$('author').value.trim(),start=parseReadDate($('startedOn').value),rating=$('rating').value===''?null:Number($('rating').value);
  if(!title||!start){bookError('Укажи название и корректную дату начала.');return}
  if(rating!==null&&(!Number.isFinite(rating)||rating<0||rating>10)){bookError('Оценка должна быть от 0 до 10.');return}
  bookSaving=true;pending++;const btn=$('saveBookButton');btn.disabled=true;
  try{
  const rows=await canonicalReadingPlans(uid),duplicate=matchingReadingPlan(rows,{title,author});
- if(books.some(b=>b.id!==editing&&sameReadingBook(b,{title,author})))throw Error('Книга уже есть среди прочитанных.');
+ if(books.some(b=>b.id!==originalId&&sameReadingBook(b,{title,author})))throw Error('Книга уже есть среди прочитанных.');
  if(duplicate&&!confirm('Использовать существующую карточку книги?'))return;
  if(originalId&&!draftCover&&knownBooks.get(originalId)?.path)throw Error('Обложка ещё не загружена. Обнови данные и повтори.');const link=validCoverLink(draftCover);let data=null;
  if(draftCover&&!link){data=feedValidCustom(draftCover);if(!data){const blob=await(await fetch(draftCover)).blob();for(const max of [850,600,400]){data=feedValidCustom(await fileImage(blob,max));if(data)break}}if(!data)throw Error('Не удалось подготовить обложку.')}
  const id=duplicate?.id||crypto.randomUUID();
- const saved=await db.rpc('atlas_plan_save_status',{p_id:id,p_title:title,p_author:author,p_countries:[...picked],p_cover_url:link||null,p_cover_data:data,p_status:'reading'});
- if(saved.error||!saved.data)throw saved.error||Error('Не удалось сохранить книгу.');
  const details={startedOn:start.date,nonfiction:$('bookNonfiction').checked,rating,cities:$('cities').value.trim(),period:$('period').value.trim(),notes:$('notes').value.trim()};
- const edited=await db.rpc('atlas_reading_library_edit',{p_source:'personal',p_id:saved.data,p_title:title,p_author:author,p_countries:[...picked],p_cover_url:link||null,p_cover_data:data,p_details:details});
- if(edited.error||edited.data?.id!==saved.data)throw edited.error||Error('Не удалось сохранить детали. Повтори сохранение.');
- if(account?.id!==uid)return;
- if(originalId){const removed=await db.from('atlas_books').delete().eq('user_id',uid).eq('id',originalId).select('id');if(removed.error||!removed.data?.length)throw removed.error||Error('Не удалось перенести исходную запись.');books=books.filter(b=>b.id!==originalId);knownBooks.delete(originalId);scheduledBooks.delete(originalId);render();}
- ++planSeq;planBusy=false;planOwner=uid;planRows=planRows.filter(p=>p.id!==saved.data);planRows.unshift({id:saved.data,title,author,status:'reading',countries:[...picked],cover_url:link||null,has_custom_cover:!!data});if(data)planImages.set(saved.data,data);
- readingEditorMode(false);switchView('lib');plansPaint();void plansRefresh();toast('Книга сохранена');
- }catch(e){bookError(String(e?.message||e))}finally{bookSaving=false;pending--;btn.disabled=false}
+ if(account?.id!==uid||!ready)return;
+ // The server saves details, re-links all club posts and removes the old finished
+ // row in one transaction. A failed operation leaves the original book untouched.
+ const saved=await db.rpc('atlas_save_reading_card_atomic',{p_original_id:originalId||null,p_id:id,p_title:title,p_author:author,p_countries:[...picked],p_cover_url:link||null,p_cover_data:data,p_details:details});
+ if(saved.error||!saved.data?.id||saved.data.plan?.id!==saved.data.id||saved.data.plan?.status!=='reading')throw saved.error||Error('Не удалось подтвердить перенос. Повтори сохранение.');
+ if(account?.id!==uid||!ready)return;
+ const plan=saved.data.plan;
+ ++planSeq;planBusy=false;planOwner=uid;planRows=planRows.filter(p=>p.id!==plan.id);planRows.unshift(plan);
+ if(data)planImages.set(plan.id,data);else if(!plan.has_custom_cover)planImages.delete(plan.id);
+ if(originalId){books=books.filter(b=>b.id!==originalId);knownBooks.delete(originalId);scheduledBooks.delete(originalId);render();}
+ readingEditorMode(false);switchView('lib');plansPaint();void plansRefresh();circleSchedule();toast('Книга сохранена');
+ }catch(e){if(account?.id===uid)bookError(String(e?.message||e))}finally{bookSaving=false;pending--;btn.disabled=false}
 }
 window.atlasBootReady?.();startAtlas();
 
