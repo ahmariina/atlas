@@ -1,5 +1,5 @@
 /* Atlas: cache only known public application files; never user data or auth callbacks. */
-const CACHE='atlas-static-v59';
+const CACHE='atlas-static-v60';
 const ROOT=new URL(self.registration.scope);
 const url=p=>new URL(p,ROOT).href;
 const HOME=url('index.html'),OFFLINE=url('offline.html');
