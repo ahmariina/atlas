@@ -8,6 +8,8 @@
 
 <p align="center"><a href="https://ahmariina.github.io/atlas/"><strong>Открыть Atlas →</strong></a></p>
 
+<p align="center"><a href="https://ahmariina.github.io/atlas/about/">Узнать больше об Atlas</a></p>
+
 ---
 
 В каких странах ты побывала благодаря книгам? В какое время жили их герои? К какому автору возвращалась чаще всего?
