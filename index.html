@@ -201,7 +201,8 @@ html[data-theme=light] #circleOptIn:checked{background-color:var(--accent);borde
 .feed-search-result span{min-width:0;overflow-wrap:anywhere}
 .feed-search-result small{display:block;color:var(--muted)}
 .feed-count{text-align:right;margin:0}
-#feedComposeStatus:empty,#feedStatus:empty,#feedSearchStatus:empty{display:none}
+#feedComposeStatus:empty,#feedStatus:empty,#feedSearchStatus:empty,#feedTextStatus:empty,#feedCommentStatus:empty{display:none}
+ #feedComposeStatus[data-moderation],#feedTextStatus[data-moderation],#feedCommentStatus[data-moderation]{color:#f5a589}
 #feedPublish:disabled,#feedFindCover:disabled,#feedMore:disabled{opacity:.55}
 @media(min-width:480px){.feed-art .cover{width:155px;max-width:155px;margin-left:16%}.feed-sticker{width:190px;margin-right:8%}}
 
@@ -2478,7 +2479,7 @@ function feedCompose(b=null,p=null,librarySource=null){
  pick.value=b?.id||p?.book_id||'';
  $('feedReadStatus').value=p?.status||(b?'finished':'reading');
  $('feedTitle').value=p?.title||'';$('feedAuthor').value=p?.author||'';$('feedSticker').value=p?.sticker||'';
- $('feedComposeStatus').textContent='';$('feedPublish').textContent=libraryEdit?'Сохранить книгу':p?'Сохранить публикацию':'Опубликовать';
+ clubModerationStatus('feedComposeStatus',null,'');$('feedPublish').textContent=libraryEdit?'Сохранить книгу':p?'Сохранить публикацию':'Опубликовать';
  $('feedComposeStage').hidden=false;$('feedHeading').textContent=libraryEdit?'Редактировать книгу':p?'Редактировать':'Поделиться книгой';
  feedCountries=[...new Set((p?.countries??b?.countries??feedSelectedBook()?.countries??[]).filter(id=>byId[id]))];$('feedCountrySearch').value='';$('feedCountryResults').hidden=true;feedDrawCountries();$('feedDialog').scrollTop=0;crosspostPaint('feedCrosspost',feedDraft,feedDraft.photoMode==='photo'?5000:160);feedSyncSource();
  if(feedDraft.photoMode==='photo'&&!feedDraft.photo&&p){const d=feedDraft;d.photoBusy=true;feedPreview();readClubPhoto(p).then(v=>{if(feedDraft===d){d.photo=v;}}).catch(e=>{if(feedDraft===d)$('feedPhotoStatus').textContent='Не удалось загрузить сохранённое фото. Выбери его заново.'}).finally(()=>{if(feedDraft===d){d.photoBusy=false;feedPreview()}})}
@@ -2500,13 +2501,21 @@ async function feedFindCover(){
  }catch(e){if(seq===feedSearchSeq)$('feedSearchStatus').textContent='Поиск недоступен. Можно опубликовать без обложки.'}
  finally{if(seq===feedSearchSeq){$('feedFindCover').disabled=false;$('feedFindCover').textContent='Найти книгу и обложку';feedSearchController=null}}
 }
+function clubModerationStatus(id,error,fallback){
+ const status=$(id),blocked=error?.details==='ATLAS_CLUB_PROFANITY'||String(error?.message||'').startsWith('В Книжной болталке нельзя использовать нецензурную лексику.');
+ status.toggleAttribute('data-moderation',blocked);
+ status.textContent=blocked?'В Книжной болталке нельзя использовать нецензурную лексику. Измени текст и попробуй снова.':fallback;
+}
+for(const [form,status] of [['feedForm','feedComposeStatus'],['feedTextForm','feedTextStatus'],['feedCommentForm','feedCommentStatus']]){
+ $(form).addEventListener('input',()=>{if($(status).hasAttribute('data-moderation'))clubModerationStatus(status,null,'')});
+}
 async function feedPublish(e){
  e.preventDefault();if(!feedEditorAllowed()||feedBusy||feedCoverBusy||!feedDraft||feedDraft.photoBusy||feedDraft.uid!==account.id||(!feedDraft.existing&&!clubCanPost(feedDraft.club)))return;
  const b=feedSelectedBook(),title=b?.title||$('feedTitle').value.trim(),author=b?b.author||'':$('feedAuthor').value.trim(),status=feedDraft.libraryEdit?feedDraft.status:b?'finished':$('feedReadStatus').value,sticker=$('feedSticker').value.trim(),countries=b?[...new Set((b.countries||[]).filter(id=>byId[id]))]:[...feedCountries];
  const photoMode=!feedDraft.libraryEdit&&feedDraft.photoMode==='photo',body=$('feedPhotoBody').value.trim();
  if((!b&&!title)||(!photoMode&&sticker.length>160)||(photoMode&&(!validClubPhoto(feedDraft.photo)||body.length>5000))){feedPreview();return}
  feedCloseCountryPicker();
- const uid=account.id,id=feedDraft.id,draft=feedDraft;feedCancelSearch();feedBusy=true;$('feedForm').inert=true;$('feedClose').disabled=true;$('feedPublish').textContent=draft.libraryEdit?'Сохраняем…':'Публикуем…';$('feedComposeStatus').textContent='';feedPreview();
+ const uid=account.id,id=feedDraft.id,draft=feedDraft;feedCancelSearch();feedBusy=true;$('feedForm').inert=true;$('feedClose').disabled=true;$('feedPublish').textContent=draft.libraryEdit?'Сохраняем…':'Публикуем…';clubModerationStatus('feedComposeStatus',null,'');feedPreview();
  try{
  let duplicateBook=null,duplicatePlan=null;
  if(!b&&!draft.existing&&!draft.libraryEdit){
@@ -2524,7 +2533,7 @@ async function feedPublish(e){
   $('feedDialog').close();toast('Книга сохранена');return
  }
  toast(multi?'Опубликовано в выбранных клубах':'Опубликовано в книжном клубе');++planSeq;planBusy=false;void plansRefresh();void libraryReadingRefresh();if(targetClub!==activeClub){activeClub=targetClub;circleClearData();circleJoined=null}circleSchedule();feedClear();feedOwner=uid;feedShowList();void feedRefresh()
- }catch(err){if(uid===account?.id&&feedDraft?.id===id){$('feedComposeStatus').textContent='Не удалось опубликовать. '+String(err?.message||'Проверь интернет и повтори.');$('feedPublish').textContent='Повторить публикацию'}}
+ }catch(err){if(uid===account?.id&&feedDraft?.id===id){clubModerationStatus('feedComposeStatus',err,'Не удалось опубликовать. '+String(err?.message||'Проверь интернет и повтори.'));$('feedPublish').textContent='Повторить публикацию'}}
  finally{if(uid===account?.id){feedBusy=false;$('feedForm').inert=false;$('feedClose').disabled=false;if(feedDraft?.id===id)feedPreview()}}
 }
 async function feedDelete(id,btn){
@@ -3206,30 +3215,30 @@ $('clubDiscussionSave').onclick=async()=>{
 function discussionOpen(p=null){
  if(!feedAllowed()||discussionBusy||(!p&&!clubCanPost()))return;
  discussionDraft={id:p?.id||crypto.randomUUID(),club:activeClub,uid:account.id,existing:!!p};
- $('feedTextHeading').textContent=p?'Редактировать высказывание':'Высказаться';$('feedTextBody').value=p?.sticker||'';$('feedTextCount').textContent=$('feedTextBody').value.length+' / 300';$('feedTextStatus').textContent='';$('feedTextSave').textContent=p?'Сохранить':'Опубликовать';crosspostPaint('textCrosspost',discussionDraft,300);$('feedTextDialog').showModal()
+ $('feedTextHeading').textContent=p?'Редактировать высказывание':'Высказаться';$('feedTextBody').value=p?.sticker||'';$('feedTextCount').textContent=$('feedTextBody').value.length+' / 300';clubModerationStatus('feedTextStatus',null,'');$('feedTextSave').textContent=p?'Сохранить':'Опубликовать';crosspostPaint('textCrosspost',discussionDraft,300);$('feedTextDialog').showModal()
 }
 $('feedTextNew').onclick=()=>discussionOpen();$('feedTextBody').oninput=()=>$('feedTextCount').textContent=$('feedTextBody').value.length+' / 300';
 $('feedTextClose').onclick=()=>{if(!discussionBusy)$('feedTextDialog').close()};$('feedTextDialog').addEventListener('cancel',e=>{if(discussionBusy)e.preventDefault()});$('feedTextDialog').addEventListener('close',()=>{discussionDraft=null});
 $('feedTextForm').onsubmit=async e=>{
  e.preventDefault();const d=discussionDraft,body=$('feedTextBody').value.trim();if(!d||!body||body.length>300||discussionBusy||!feedAllowed()||d.uid!==account?.id||d.club!==activeClub)return;
- discussionBusy=true;$('feedTextSave').disabled=true;$('feedTextClose').disabled=true;$('feedTextStatus').textContent='Публикуем…';
+ discussionBusy=true;$('feedTextSave').disabled=true;$('feedTextClose').disabled=true;clubModerationStatus('feedTextStatus',null,'Публикуем…');
  try{const targets=crosspostTargets(d,body,'body'),multi=targets.length>1;if(targets.some(t=>!t.body||t.body.length>300))throw Error('Заполни текст для каждого выбранного клуба.');const r=multi?await db.rpc('atlas_text_crosspost',{p_targets:targets}):await db.rpc('atlas_text_publish',{p_club:d.club,p_id:d.id,p_body:body});if(d.uid!==account?.id||d.club!==activeClub||discussionDraft!==d)return;if(r.error||(multi?(!Array.isArray(r.data)||!targets.every(t=>r.data.includes(t.id))):r.data!==d.id))throw r.error||Error('Не удалось опубликовать');$('feedTextDialog').close();feedClear();feedOwner=d.uid;void feedRefresh();toast(multi?'Опубликовано в выбранных клубах':'Высказывание опубликовано')}
- catch(e){if(discussionDraft===d)$('feedTextStatus').textContent=String(e?.message||'Не удалось опубликовать.')}
+ catch(e){if(discussionDraft===d)clubModerationStatus('feedTextStatus',e,String(e?.message||'Не удалось опубликовать.'))}
  finally{discussionBusy=false;$('feedTextSave').disabled=false;$('feedTextClose').disabled=false}
 };
 function commentOpen(id,reply=null){
  const p=feedPosts.find(x=>x.id===id);if(!p||!feedAllowed()||!clubCommentsEnabled()||commentBusy)return;
  const target=reply?(p.comments||[]).find(c=>c.id===reply):null;if(reply&&!target)return;
- commentDraft={id:crypto.randomUUID(),post:id,club:activeClub,uid:account.id,reply:target?.id||null,replyName:target?.name||null};$('feedCommentContext').textContent=target?'Ответ @'+(target.name||'Участник'):p.kind==='text'?'Ответ на высказывание '+p.name:'К книге «'+p.title+'»';$('feedCommentHeading').textContent=target?'Ответ на комментарий':'Комментарий';$('feedCommentBody').value='';$('feedCommentCount').textContent='0 / 160';$('feedCommentStatus').textContent='';$('feedCommentDialog').showModal()
+ commentDraft={id:crypto.randomUUID(),post:id,club:activeClub,uid:account.id,reply:target?.id||null,replyName:target?.name||null};$('feedCommentContext').textContent=target?'Ответ @'+(target.name||'Участник'):p.kind==='text'?'Ответ на высказывание '+p.name:'К книге «'+p.title+'»';$('feedCommentHeading').textContent=target?'Ответ на комментарий':'Комментарий';$('feedCommentBody').value='';$('feedCommentCount').textContent='0 / 160';clubModerationStatus('feedCommentStatus',null,'');$('feedCommentDialog').showModal()
 }
 $('feedCommentBody').oninput=()=>$('feedCommentCount').textContent=$('feedCommentBody').value.length+' / 160';
 $('feedCommentClose').onclick=()=>{if(!commentBusy)$('feedCommentDialog').close()};$('feedCommentDialog').addEventListener('cancel',e=>{if(commentBusy)e.preventDefault()});$('feedCommentDialog').addEventListener('close',()=>{commentDraft=null});
 $('feedCommentForm').onsubmit=async e=>{
  e.preventDefault();const d=commentDraft,body=$('feedCommentBody').value.trim();if(!d||!body||body.length>160||commentBusy||!feedAllowed()||!clubCommentsEnabled()||d.uid!==account?.id||d.club!==activeClub)return;
- commentBusy=true;$('feedCommentSave').disabled=true;$('feedCommentClose').disabled=true;$('feedCommentStatus').textContent='Отправляем…';
+ commentBusy=true;$('feedCommentSave').disabled=true;$('feedCommentClose').disabled=true;clubModerationStatus('feedCommentStatus',null,'Отправляем…');
  try{const r=await db.rpc('atlas_comment_add_reply',{p_club:d.club,p_post:d.post,p_id:d.id,p_body:body,p_reply:d.reply});if(d.uid!==account?.id||d.club!==activeClub||commentDraft!==d)return;if(r.error||r.data!==d.id)throw r.error||Error('Не удалось отправить комментарий');
  const p=feedPosts.find(x=>x.id===d.post);if(p){p.comments=[...(p.comments||[]).filter(c=>c.id!==d.id),{id:d.id,user_id:d.uid,body,name:profile.name||'Участник',reply_to:d.reply,reply_name:d.replyName}]}$('feedCommentDialog').close();feedPaint();void feedRefresh()}
- catch(e){if(commentDraft===d)$('feedCommentStatus').textContent=String(e?.message||'Не удалось отправить комментарий.')}
+ catch(e){if(commentDraft===d)clubModerationStatus('feedCommentStatus',e,String(e?.message||'Не удалось отправить комментарий.'))}
  finally{commentBusy=false;$('feedCommentSave').disabled=false;$('feedCommentClose').disabled=false}
 };
 async function commentDelete(btn){
