@@ -2224,7 +2224,14 @@ async function feedReadCustom(p){
 }
 function feedCurrentCustom(){return feedCoverData===null?feedCoverPreview:feedCoverData}
 function readingNorm(v){return String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
-function sameReadingBook(a,b){const t=readingNorm(a.title).replace(/ /g,''),x=readingNorm(a.author).split(' ').filter(Boolean),y=readingNorm(b.author).split(' ').filter(Boolean);return !!t&&t===readingNorm(b.title).replace(/ /g,'')&&([...x].sort().join(' ')=== [...y].sort().join(' ')||(x.length===y.length&&x.length>=2&&x.some((v,i)=>v===y[i]&&v.length>1)&&x.every((v,i)=>v===y[i]||((v.length===1||y[i].length===1)&&v[0]===y[i][0]))))}
+function sameReadingBook(a,b){
+ const t=readingNorm(a.title).replace(/ /g,''),x=readingNorm(a.author).split(' ').filter(Boolean),y=readingNorm(b.author).split(' ').filter(Boolean);
+ if(!t||t!==readingNorm(b.title).replace(/ /g,''))return false;
+ if([...x].sort().join(' ')=== [...y].sort().join(' '))return true;
+ if(x.length!==y.length||x.length<2||!x.some(v=>v.length>1&&y.includes(v)))return false;
+ const match=(i,left)=>i===x.length||left.some((v,j)=>(v===x[i]||((v.length===1||x[i].length===1)&&v[0]===x[i][0]))&&match(i+1,left.filter((_,k)=>k!==j)));
+ return x.length<=8&&match(0,y);
+}
 function localBookMatches(title,author){
  const uid=account?.id,t=readingNorm(title).replace(/ /g,'');if(!ready||!uid||t.length<2)return [];
  const match=p=>readingNorm(p.title).replace(/ /g,'')===t&&(!readingNorm(author)||!readingNorm(p.author)||sameReadingBook(p,{title,author}));
@@ -2822,7 +2829,7 @@ async function libraryReadingRefresh(){
  if(seq!==libraryReadingSeq||uid!==account?.id||!ready)return;
  if(r.error)throw r.error;
  if(!Array.isArray(r.data))throw Error('Некорректный ответ');
- libraryReadingPosts=r.data.filter(p=>p.user_id===uid);libraryReadingError='';
+ libraryReadingPosts=r.data.filter(p=>p.user_id===uid);libraryReadingError='';if(view==='detail')paintBookMatches('book');if($('planDialog').open)paintBookMatches('plan');
  const keys=new Set(libraryReadingPosts.filter(p=>p.has_custom_cover).map(feedCustomKey));for(const k of libraryReadingImages.keys())if(!keys.has(k))libraryReadingImages.delete(k);
  libraryReadingPaint();
  const pending=libraryReadingPosts.filter(p=>p.has_custom_cover&&!libraryReadingImages.has(feedCustomKey(p)));
@@ -3148,7 +3155,7 @@ async function personalReadingStatus(btn){
 }
 $('planClose').onclick=()=>{if(!planSaving)$('planDialog').close()};$('planDialog').addEventListener('cancel',e=>{if(planSaving)e.preventDefault()});
 async function planSaveRecord(p,coverData=null,status='planned'){
- const uid=account.id;const duplicate=matchingReadingPlan(await canonicalReadingPlans(uid),p);if(duplicate){if(!confirm('«'+duplicate.title+'» уже есть в библиотеке. Использовать существующую карточку без изменения её данных?'))return false;if(status==='reading'&&duplicate.status!=='reading'){const change=await db.rpc('atlas_plan_set_status',{p_id:duplicate.id,p_status:'reading'});if(change.error||!change.data)throw change.error||Error('Не удалось изменить статус');}return true;}if(books.some(b=>sameReadingBook(b,p))){toast('Эта книга уже есть среди прочитанных.');return false}const r=await db.rpc('atlas_plan_save_status',{p_id:duplicate?.id||crypto.randomUUID(),p_title:p.title,p_author:p.author||'',p_countries:p.countries||[],p_cover_url:validCoverLink(p.cover_url)||null,p_cover_data:coverData,p_status:status});if(uid!==account?.id||!ready)return false;if(r.error||!r.data)throw r.error||Error('Не удалось сохранить книгу');
+ const uid=account.id;const duplicate=matchingReadingPlan(await canonicalReadingPlans(uid),p);if(duplicate){if(!confirm('«'+duplicate.title+'» уже есть в библиотеке. Использовать существующую карточку без изменения её данных?'))return false;if(status==='reading'&&duplicate.status!=='reading'){const change=await db.rpc('atlas_plan_set_status',{p_id:duplicate.id,p_status:'reading'});if(change.error||!change.data)throw change.error||Error('Не удалось изменить статус');if(account?.id!==uid)return false;const existing=planRows.find(x=>x.id===duplicate.id);if(existing)existing.status='reading';libraryReadingSignature='';plansPaint();}return true;}if(books.some(b=>sameReadingBook(b,p))){toast('Эта книга уже есть среди прочитанных.');return false}const r=await db.rpc('atlas_plan_save_status',{p_id:duplicate?.id||crypto.randomUUID(),p_title:p.title,p_author:p.author||'',p_countries:p.countries||[],p_cover_url:validCoverLink(p.cover_url)||null,p_cover_data:coverData,p_status:status});if(uid!==account?.id||!ready)return false;if(r.error||!r.data)throw r.error||Error('Не удалось сохранить книгу');
  if(planOwner!==uid){planOwner=uid;planRows=[];planImages.clear()}
  const existing=planRows.find(x=>x.id===r.data);if(!existing){planRows.unshift({id:r.data,status,title:p.title,author:p.author||'',countries:p.countries||[],cover_url:p.cover_url||null,has_custom_cover:!!coverData});if(coverData)planImages.set(r.data,coverData)}else if(status!=='planned')existing.status=status;
  plansPaint();if(view==='club'&&clubPane==='feed')feedPaint();return true
