@@ -2258,7 +2258,7 @@ function paintBookMatches(kind){
  await openReadingEditor(p.id,source);
  };
  }
- const note=document.createElement('small');note.textContent='Выбери существующую карточку, чтобы сохранить её данные.';root.append(note);
+ if(kind==='book'&&rows.some(x=>x.source==='finished')){const again=document.createElement('button');again.type='button';again.className='textbtn';again.textContent='Начать повторное чтение';again.onclick=()=>{$('bookReread').checked=true;$('newReadingStatus').value='reading';$('newReadingStatus').onchange();refreshDetail()};root.append(again)}const note=document.createElement('small');note.textContent='Выбери существующую карточку, чтобы сохранить её данные.';root.append(note);
 }
 $('planTitle').addEventListener('input',()=>paintBookMatches('plan'));$('planAuthor').addEventListener('input',()=>paintBookMatches('plan'));
 async function canonicalReadingPlans(uid){const r=await db.rpc('atlas_plan_list');if(r.error||!Array.isArray(r.data))throw r.error||Error('Не удалось проверить дубликаты');if(uid!==account?.id||!ready)throw Error('Аккаунт изменился');return r.data}
@@ -2515,7 +2515,7 @@ function feedCompose(b=null,p=null,librarySource=null){
  const activeOptions=[],laterOptions=[];
  const addReadingOption=(x,value)=>{const status=x.status||'reading',label=(status==='postponed'?'Отложено: ':status==='planned'?'В планах: ':'Сейчас читаю: ')+x.title+(x.author?' — '+x.author:'');(status==='reading'?activeOptions:laterOptions).push({x,value,label})};
  if(!p){
-  for(const x of (planOwner===account.id?planRows:[]).filter(x=>!books.some(b=>sameReadingBook(b,x))))addReadingOption(x,'plan:'+x.id);
+  for(const x of (planOwner===account.id?planRows:[]).filter(x=>x.reread||!books.some(b=>sameReadingBook(b,x))))addReadingOption(x,'plan:'+x.id);
   for(const x of libraryReadingPosts.filter((x,i,arr)=>!x.book_id&&!feedLibraryBook(x)&&!planRows.some(y=>sameReadingBook(x,y))&&!arr.slice(0,i).some(y=>sameReadingBook(x,y))))addReadingOption(x,'reading:'+x.id);
  }
  const recent=(x)=>String(x.started_on||x.startedOn||x.updated_at||x.created_at||'');
@@ -2727,7 +2727,7 @@ function readingCard(p,source){
  const changeAttr=isClub?'data-club-reading':'data-plan-reading',finishAttr=isClub?'data-library-reading':'data-plan-open',removeAttr=isClub?'data-club-reading-remove':'data-plan-remove';
  const action=p.status==='postponed'?'<button type="button" class="secondary" '+changeAttr+'="'+id+'" data-reading-status="reading">Продолжить чтение</button>':p.status==='finished'?'<button type="button" class="primary" '+finishAttr+'="'+id+'">Добавить в библиотеку</button>':'<button type="button" class="primary" '+finishAttr+'="'+id+'">'+readingFinishLabel()+'</button><button type="button" class="secondary" '+changeAttr+'="'+id+'" data-reading-status="postponed">Отложить</button>';
  const editAttr='data-reading-edit="'+id+'" data-reading-source="'+source+'"';
- return '<article class="library-reading-card"><button type="button" class="reading-cover-button" '+editAttr+' aria-label="Редактировать книгу: '+esc(p.title)+'">'+readingCoverMarkup({...p,reread:readingRereadCache.get(readingStartKey(p,source))===true},cover)+'</button><div class="library-reading-meta"><div class="reading-card-head"><span class="library-reading-state">'+(p.status==='postponed'?'Отложено':p.status==='finished'?'Прочитано · ещё не в библиотеке':'В процессе')+readingStartLabel(p,source)+'</span><button type="button" class="reading-edit-icon" '+editAttr+' aria-label="Редактировать книгу" title="Редактировать книгу"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14z"/></svg></button></div><h3><button type="button" class="reading-title-button" '+editAttr+'>'+esc(p.title)+'</button></h3><p class="muted">'+esc(p.author||'Без автора')+'</p>'+(countries?'<small>'+esc(countries)+'</small>':'')+'<div class="reading-status-actions">'+action+'</div>'+(p.status==='reading'||p.status==='postponed'?'<button type="button" class="danger reading-remove" '+removeAttr+'="'+id+'"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>Удалить из списка</button>':'')+'</div></article>'
+ return '<article class="library-reading-card"><button type="button" class="reading-cover-button" '+editAttr+' aria-label="Редактировать книгу: '+esc(p.title)+'">'+readingCoverMarkup({...p,reread:p.reread===true||readingRereadCache.get(readingStartKey(p,source))===true},cover)+'</button><div class="library-reading-meta"><div class="reading-card-head"><span class="library-reading-state">'+(p.status==='postponed'?'Отложено':p.status==='finished'?'Прочитано · ещё не в библиотеке':'В процессе')+readingStartLabel(p,source)+'</span><button type="button" class="reading-edit-icon" '+editAttr+' aria-label="Редактировать книгу" title="Редактировать книгу"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14z"/></svg></button></div><h3><button type="button" class="reading-title-button" '+editAttr+'>'+esc(p.title)+'</button></h3><p class="muted">'+esc(p.author||'Без автора')+'</p>'+(countries?'<small>'+esc(countries)+'</small>':'')+'<div class="reading-status-actions">'+action+'</div>'+(p.status==='reading'||p.status==='postponed'?'<button type="button" class="danger reading-remove" '+removeAttr+'="'+id+'"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>Удалить из списка</button>':'')+'</div></article>'
 }
 function libraryReadingPaint(){
  const section=$('libraryReading'),root=$('libraryReadingCards'),paused=$('libraryPostponed'),pausedRoot=$('libraryPostponedCards');
@@ -2739,7 +2739,7 @@ function libraryReadingPaint(){
  const postponed=uniqueReading([...local.filter(p=>p.status==='postponed').map(p=>[p,'personal']),...posts.filter(p=>p.status==='postponed').map(p=>[p,'club'])]);
  section.hidden=!allowed;paused.hidden=!allowed||!postponed.length;$('libraryPostponedOpen').hidden=!allowed||!postponed.length;$('libraryPostponedEmpty').hidden=!!postponed.length;$('libraryReadingEmpty').hidden=!!active.length;$('libraryPostponedCount').textContent=postponed.length?'· '+postponed.length:'';
  $('libraryReadingStatus').textContent=[libraryReadingError,planError].filter(Boolean).join(' ');$('libraryReadingRetry').hidden=!(libraryReadingError||planError);
- const key=JSON.stringify([active,postponed].map(list=>list.map(([p,src])=>[src,p.id,p.updated_at,p.status,p.title,p.author,p.countries,p.cover_url,!!p.has_custom_cover,src==='club'?libraryReadingImages.has(feedCustomKey(p)):planImages.has(p.id)])))+'|'+feedImportBusy+'|'+allowed;
+ const key=JSON.stringify([active,postponed].map(list=>list.map(([p,src])=>[src,p.id,p.updated_at,p.status,p.title,p.author,p.countries,p.cover_url,!!p.has_custom_cover,p.reread,src==='club'?libraryReadingImages.has(feedCustomKey(p)):planImages.has(p.id)])))+'|'+feedImportBusy+'|'+allowed;
  if(key===libraryReadingSignature)return;libraryReadingSignature=key;
  root.innerHTML=active.map(([p,src])=>readingCard(p,src)).join('');pausedRoot.innerHTML=postponed.map(([p,src])=>readingCard(p,src)).join('');
  for(const host of [root,pausedRoot]){
@@ -3690,7 +3690,7 @@ async function saveNewReadingCard(){
  if(edited.error||edited.data?.id!==saved.data)throw edited.error||Error('Не удалось сохранить детали. Повтори сохранение.');
  if(account?.id!==uid)return;
  if(originalId){const removed=await db.from('atlas_books').delete().eq('user_id',uid).eq('id',originalId).select('id');if(removed.error||!removed.data?.length)throw removed.error||Error('Не удалось перенести исходную запись.');books=books.filter(b=>b.id!==originalId);knownBooks.delete(originalId);scheduledBooks.delete(originalId);render();}
- ++planSeq;planBusy=false;planOwner=uid;planRows=planRows.filter(p=>p.id!==saved.data);planRows.unshift({id:saved.data,title,author,status:'reading',countries:[...picked],cover_url:link||null,has_custom_cover:!!data});if(data)planImages.set(saved.data,data);
+ ++planSeq;planBusy=false;planOwner=uid;planRows=planRows.filter(p=>p.id!==saved.data);planRows.unshift({id:saved.data,title,author,status:'reading',reread:details.reread,countries:[...picked],cover_url:link||null,has_custom_cover:!!data});if(data)planImages.set(saved.data,data);
  readingEditorMode(false);switchView('lib');plansPaint();void plansRefresh();toast('Книга сохранена');
  }catch(e){bookError(String(e?.message||e))}finally{bookSaving=false;pending--;btn.disabled=false}
 }
