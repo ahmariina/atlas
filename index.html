@@ -3672,24 +3672,24 @@ $('newReadingStatus').onchange=()=>{const active=$('newReadingStatus').value==='
 $('libraryStartReading').onclick=()=>{openBook();$('newReadingStatus').value='reading';$('newReadingStatus').onchange()};
 async function saveNewReadingCard(){
  if(!ready||!account||bookSaving)return;
- const originalId=editing,uid=account.id,title=$('title').value.trim(),author=$('author').value.trim(),start=parseReadDate($('startedOn').value),rating=$('rating').value===''?null:Number($('rating').value);
+ const originalId=editing,reread=$('bookReread').checked,uid=account.id,title=$('title').value.trim(),author=$('author').value.trim(),start=parseReadDate($('startedOn').value),rating=$('rating').value===''?null:Number($('rating').value);
  if(!title||!start){bookError('Укажи название и корректную дату начала.');return}
  if(rating!==null&&(!Number.isFinite(rating)||rating<0||rating>10)){bookError('Оценка должна быть от 0 до 10.');return}
  bookSaving=true;pending++;const btn=$('saveBookButton');btn.disabled=true;
  try{
  const rows=await canonicalReadingPlans(uid),duplicate=matchingReadingPlan(rows,{title,author});
- if(!$('bookReread').checked&&books.some(b=>b.id!==editing&&sameReadingBook(b,{title,author})))throw Error('Книга уже есть среди прочитанных.');
+ if(!reread&&books.some(b=>b.id!==editing&&sameReadingBook(b,{title,author})))throw Error('Книга уже есть среди прочитанных.');
  if(duplicate){bookError('Книга уже есть в библиотеке. Выбери существующую карточку под названием.');return;}
  if(originalId&&!draftCover&&knownBooks.get(originalId)?.path)throw Error('Обложка ещё не загружена. Обнови данные и повтори.');const link=validCoverLink(draftCover);let data=null;
  if(draftCover&&!link){data=feedValidCustom(draftCover);if(!data){const blob=await(await fetch(draftCover)).blob();for(const max of [850,600,400]){data=feedValidCustom(await fileImage(blob,max));if(data)break}}if(!data)throw Error('Не удалось подготовить обложку.')}
  const id=duplicate?.id||crypto.randomUUID();
  const saved=await db.rpc('atlas_plan_save_status',{p_id:id,p_title:title,p_author:author,p_countries:[...picked],p_cover_url:link||null,p_cover_data:data,p_status:'reading'});
  if(saved.error||!saved.data)throw saved.error||Error('Не удалось сохранить книгу.');
- const details={startedOn:start.date,nonfiction:$('bookNonfiction').checked,reread:$('bookReread').checked,rating,cities:$('cities').value.trim(),period:$('period').value.trim(),notes:$('notes').value.trim()};
+ const details={startedOn:start.date,nonfiction:$('bookNonfiction').checked,reread,rating,cities:$('cities').value.trim(),period:$('period').value.trim(),notes:$('notes').value.trim()};
  const edited=await db.rpc('atlas_reading_library_edit',{p_source:'personal',p_id:saved.data,p_title:title,p_author:author,p_countries:[...picked],p_cover_url:link||null,p_cover_data:data,p_details:details});
  if(edited.error||edited.data?.id!==saved.data)throw edited.error||Error('Не удалось сохранить детали. Повтори сохранение.');
  if(account?.id!==uid)return;
- if(originalId){const removed=await db.from('atlas_books').delete().eq('user_id',uid).eq('id',originalId).select('id');if(removed.error||!removed.data?.length)throw removed.error||Error('Не удалось перенести исходную запись.');books=books.filter(b=>b.id!==originalId);knownBooks.delete(originalId);scheduledBooks.delete(originalId);render();}
+ if(originalId&&!reread){const removed=await db.from('atlas_books').delete().eq('user_id',uid).eq('id',originalId).select('id');if(removed.error||!removed.data?.length)throw removed.error||Error('Не удалось перенести исходную запись.');books=books.filter(b=>b.id!==originalId);knownBooks.delete(originalId);scheduledBooks.delete(originalId);render();}
  ++planSeq;planBusy=false;planOwner=uid;planRows=planRows.filter(p=>p.id!==saved.data);planRows.unshift({id:saved.data,title,author,status:'reading',reread:details.reread,countries:[...picked],cover_url:link||null,has_custom_cover:!!data});if(data)planImages.set(saved.data,data);
  readingEditorMode(false);switchView('lib');plansPaint();void plansRefresh();toast('Книга сохранена');
  }catch(e){bookError(String(e?.message||e))}finally{bookSaving=false;pending--;btn.disabled=false}
